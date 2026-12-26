@@ -6,6 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Added
+
+- `profile`, `await`, `upon` and `external` are highlighted as block keywords. `await` and `upon` are not released yet; the Book of Verse documents them. ([#25])
+- Built-in type words `type subtype castable_subtype concrete_subtype castable_concrete_subtype weak_map generator char32` are highlighted as types, also before a parenthesis. ([#25])
+- The specifier `closed`, only as `<closed>`. ([#25])
+
+### Fixed
+
+- `and`, `or` and `not` before a parenthesis are operators, not function names. ([#25])
+- A macro name before a colon at the end of a line is no longer a function name. ([#25])
+- Code in a string interpolation is highlighted the same as code outside a string, and nested braces no longer end the interpolation early. ([#25])
+- `<# ... #>` inside a string is a comment. ([#25])
+- `A/B` is a division and not a path, `X<10` is a comparison and not a function name, and `12.34f64` is one number. ([#25])
+
 ## [1.3.1] - 2026-12-14
 
 ### Changed
@@ -62,3 +76,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 [#10]: https://github.com/vukefn/highlightjs-verse/issues/10
 [#11]: https://github.com/vukefn/highlightjs-verse/issues/11
+[#25]: https://github.com/vukefn/highlightjs-verse/issues/25
