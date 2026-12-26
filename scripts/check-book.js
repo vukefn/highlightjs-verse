@@ -37,7 +37,7 @@ function grammarWords() {
     const rules = contains
         .filter(rule => ['keyword', 'operator'].includes(rule.scope))
         .flatMap(rule => rule.variants || rule)
-        .map(rule => (rule.match.source || rule.match).replace(/\\./g, ' ').match(/[A-Za-z_]\w*/g) || []);
+        .map(rule => (rule.match.source || rule.match).replace(/\\.|\[[^\]]*\]/g, ' ').match(/[A-Za-z_]\w*/g) || []);
     return new Set(buckets.concat(...rules));
 }
 
