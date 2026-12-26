@@ -237,9 +237,11 @@ function hljsDefineVerse(hljs) {
     //                      suspends reads writes allocates predicts
     //   Function attrs:    localizes constructor
     //   Interop:           native native_callable
-    // closed is not reserved, so it counts only between < and >.
+    //   Field accessors:   getter setter remover
+    // closed and the accessors are not reserved, so they count only in the
+    // forms <closed> and <getter(...)>.
     var TYPE_SPECIFIER = {
-        match: /\b(class|struct|interface|enum|module|trait|unique|abstract|concrete|final_super_base|final_super|final|castable|persistable|persistent|uht_comparable|module_scoped_var_weak_map_key|open|internal|public|private|protected|scoped|epic_internal|override|transacts|varies|computes|converges|decides|no_rollback|suspends|reads|writes|allocates|predicts|localizes|constructor|native_callable|native)\b|(?<=<)closed(?=>)/,
+        match: /\b(class|struct|interface|enum|module|trait|unique|abstract|concrete|final_super_base|final_super|final|castable|persistable|persistent|uht_comparable|module_scoped_var_weak_map_key|open|internal|public|private|protected|scoped|epic_internal|override|transacts|varies|computes|converges|decides|no_rollback|suspends|reads|writes|allocates|predicts|localizes|constructor|native_callable|native)\b|(?<=<)(?:closed(?=>)|(?:getter|setter|remover)(?=\())/,
         scope: 'keyword',
         relevance: 5
     };
