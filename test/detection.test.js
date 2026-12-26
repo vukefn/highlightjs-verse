@@ -1,0 +1,100 @@
+const hljs = require('highlight.js/lib/common');
+const verse = require('../src/languages/verse.js');
+
+// Verse registers last, as on a real page, so it loses every tie.
+hljs.registerLanguage('verse', verse);
+
+const OTHER_LANGUAGES = {
+    'Java with access modifiers': `public class Point {
+    private final int x;
+    public Point(int x) { this.x = x; }
+    @Override
+    public String toString() { return "p" + x; }
+}`,
+    'C# with using lines': `using System;
+using System.Linq;
+public abstract class Shape {
+    public abstract double Area();
+    protected override void Dispose(bool all) { }
+}`,
+    'C++ with a base class': `#include <memory>
+class Cache : public Store {
+public:
+    void flush() override;
+    std::array<int, 3> sizes;
+};`,
+    'Swift with an override': `class Counter {
+    var count: Int = 0
+    override func viewDidLoad() { super.viewDidLoad() }
+}`,
+    'Kotlin with an override': `class Counter(val start: Int) {
+    var count: Int = start
+    override fun toString(): String = "counter"
+}`,
+    'Python with typed fields': `@dataclass
+class Config:
+    host: str = "localhost"
+    port: int = 8080
+    debug: bool = False`,
+    'Python with only typed names': 'count: int = 0\nname: str = "x"',
+    'TypeScript with typed fields': `export class Counter {
+    count: number = 0;
+    name: string = "a";
+    increment(): void { this.count += 1; }
+}`,
+    'Go with struct literals': `type Pair struct {}
+func main() {
+    pair := struct{}{}
+    any := interface{}(pair)
+}`,
+    'PowerShell with a comment block': `<#
+.SYNOPSIS
+Copies files
+#>
+using namespace System.IO
+Get-ChildItem $Path | ForEach-Object { Copy-Item $_ }`,
+    'XML with tags on one line': '<project><modules><module>core</module><module>web</module></modules></project>',
+    'XML with specifier names as tags': '<config><open>true</open><closed>false</closed></config>',
+    'shell with paths': 'cp /usr/local/bin/tool /opt/bar\ncat /etc/hosts | grep local'
+};
+
+const VERSE = {
+    'a using line': 'using { /Fortnite.com/Devices }',
+    'a device': `lamp_device := class(creative_device):
+    @editable
+    Lamp : customizable_light_device = customizable_light_device{}
+
+    OnBegin<override>()<suspends> : void =
+        Lamp.TurnOn()`,
+    'a function with effects': `Half(X:int)<decides><transacts>:int =
+    X > 0
+    Floor(X / 2)`,
+    'a function without specifiers': `Twice(X:int):int =
+    X * 2`,
+    'an enum': `team_color := enum{Red, Blue}`,
+    'a struct': `score_entry := struct<computes>:
+    Points:int = 0`,
+    'an interface': `damageable := interface(positional):
+    Hurt(Amount:float):void`,
+    'a closed enum': 'direction := enum<closed>{Up, Down}'
+};
+
+describe('auto-detection with the common build', () => {
+    test.each(Object.entries(OTHER_LANGUAGES))('does not claim %s', (name, code) => {
+        expect(hljs.highlightAuto(code).language).not.toBe('verse');
+    });
+
+    test.each(Object.entries(VERSE))('finds %s', (name, code) => {
+        expect(hljs.highlightAuto(code).language).toBe('verse');
+    });
+
+    test.each([
+        'public override final class',
+        'if for var set return true int string',
+        '/usr/local/bin',
+        'using System;',
+        'a < class && b > open'
+    ])('counts nothing for text that other languages share: %s', (code) => {
+        expect(hljs.highlight(code, { language: 'verse' }).relevance).toBe(0);
+    });
+});
