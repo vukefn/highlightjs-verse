@@ -54,6 +54,9 @@ Copies files
 using namespace System.IO
 Get-ChildItem $Path | ForEach-Object { Copy-Item $_ }`,
     'XML with tags on one line': '<project><modules><module>core</module><module>web</module></modules></project>',
+    'XML with text beside the tags': '<p>Hello there<open>x</open> foo<module>y</module></p>',
+    'C++ with a specifier name as a type': 'std::vector<module> m;\nstd::unique_ptr<module> p;',
+    'Go with a package named module': 'func main() {\n    m := module.NewManager()\n    return m\n}',
     'XML with specifier names as tags': '<config><open>true</open><closed>false</closed></config>',
     'shell with paths': 'cp /usr/local/bin/tool /opt/bar\ncat /etc/hosts | grep local'
 };
@@ -63,6 +66,10 @@ const VERSE = {
     'an indented using block': 'using:\n    /Verse.org/Simulation\n    /Fortnite.com/Devices',
     'a using line with a dot': 'using. /Verse.org/Simulation',
     'a scoped specifier with an argument': 'X<scoped{A}>:int = 1',
+    'a parametric class': 'my_class(t:type) := class:\n    X:t',
+    'an extension method': '(X:int).Double():int =\n    X * 2',
+    'an operator name': "operator'+'<public>(A:int, B:int)<computes>:int =\n    A",
+    'a private var': 'var<private> Score:int = 0',
     'a field accessor': 'var Score<getter(GetScore)><setter(SetScore)>:int = external {}',
     'an indented comment': '<#> note\n    more\nX',
     'an option result': 'Find(X:int):?int =\n    option{X}',

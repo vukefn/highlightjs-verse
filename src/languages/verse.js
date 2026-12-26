@@ -212,6 +212,11 @@ function hljsDefineVerse(hljs) {
     var LINE_START = '(?<=^[ \\t]*)';
     var TYPE_AND_VALUE = '(?:\\[[^\\]\\n]*\\]\\??)*[A-Za-z_][\\w.]*(?:\\([^()\\n]*\\))?[ \\t]*=(?![=>])';
 
+    // `:= class` and the like. A bare word after := is also Go or a Makefile,
+    // and so is `struct{` without a field.
+    var TYPE_DEFINITION = '[ \\t]*:=[ \\t]*(?:(?:class|enum|module)[ \\t]*[<(:{]|' +
+        '(?:struct|interface)[ \\t]*(?:[<(:]|\\{[ \\t]*\\w+[ \\t]*:))';
+
     // --- Function / method call: name( or name<spec> ---------------------
     // Epic's grammar scopes a called name as variable.verse, like any other
     // identifier. The definition color here improves readability.
@@ -219,7 +224,7 @@ function hljsDefineVerse(hljs) {
     var FUNCTION_CALL = {
         scope: 'title.function',
         variants: [
-            { match: LINE_START + NOT_KEYWORD + IDENT + '(?=\\((?:[^()\\n]|\\([^()\\n]*\\))*\\)[ \\t]*:[ \\t]*\\??' + TYPE_AND_VALUE + ')', relevance: 5 },
+            { match: '(?<=^[ \\t]*(?:\\([^()\\n]*\\)\\.)?)' + NOT_KEYWORD + IDENT + '(?=[ \\t]*\\((?:[^()\\n]|\\([^()\\n]*\\))*\\)(?:[ \\t]*:[ \\t]*\\??' + TYPE_AND_VALUE + '|' + TYPE_DEFINITION + '))', relevance: 5 },
             { match: NOT_KEYWORD + IDENT + '(?=\\s*(?:\\(|<[A-Za-z_]))', relevance: 0 }
         ]
     };
@@ -233,7 +238,7 @@ function hljsDefineVerse(hljs) {
         scope: 'title.function',
         variants: [
             { match: LINE_START + NOT_KEYWORD + IDENT + '(?=[ \\t]*:[ \\t]*' + TYPE_AND_VALUE + ')', relevance: 1 },
-            { match: NOT_KEYWORD + IDENT + '(?=[ \\t]*:=[ \\t]*(?:(?:class|enum|module)\\b|(?:struct|interface)[ \\t]*(?:[<(:]|\\{[ \\t]*\\w+[ \\t]*:)))', relevance: 5 },
+            { match: NOT_KEYWORD + IDENT + '(?=' + TYPE_DEFINITION + ')', relevance: 5 },
             { match: NOT_KEYWORD + IDENT + '(?=[ \\t]*(?::[ \\t]*[A-Za-z_({/\\[]|:=))', relevance: 0 }
         ]
     };
@@ -259,7 +264,9 @@ function hljsDefineVerse(hljs) {
     // closed and the accessors are not reserved, so they count only in the
     // forms <closed> and <getter(...)>.
     // For auto-detection, a specifier counts only right after a name or a
-    // parenthesis: after another tag, `<a><module>` is XML.
+    // parenthesis, and not before a word or a closing tag: `<a><module>` and
+    // `a<open>b</open>` are XML, `vector<module> m` is C++. Only `var<private>`
+    // has a name after it.
     var SPECIFIERS = 'class|struct|interface|enum|module|trait|unique|abstract|concrete|final_super_base|' +
         'final_super|final|castable|persistable|persistent|uht_comparable|' +
         'module_scoped_var_weak_map_key|open|internal|public|private|protected|scoped|epic_internal|' +
@@ -268,7 +275,7 @@ function hljsDefineVerse(hljs) {
     var TYPE_SPECIFIER = {
         scope: 'keyword',
         variants: [
-            { match: '(?<=(?:\\)|(?<![<>/\\w])\\w+)<)(?:(?:' + SPECIFIERS + ')(?=>|\\{[^{}\\n]*\\}>)|closed(?=>)|(?:getter|setter|remover)(?=\\([^()\\n]*\\)>))', relevance: 10 },
+            { match: '(?<=(?:\\)|(?<![<>/\\w])\\w+(?:\'[^\'\\n]*\')?)<)(?:(?<=\\bvar<)|(?!\\w+>[ \\t]*(?:\\w|</)))(?:(?:' + SPECIFIERS + ')(?=>|\\{[^{}\\n]*\\}>)|closed(?=>)|(?:getter|setter|remover)(?=\\([^()\\n]*\\)>))', relevance: 10 },
             { match: '\\b(?:' + SPECIFIERS + ')\\b|(?<=<)(?:closed(?=>)|(?:getter|setter|remover)(?=\\())', relevance: 0 }
         ]
     };
