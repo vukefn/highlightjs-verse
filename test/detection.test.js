@@ -63,6 +63,7 @@ const VERSE = {
     'an indented using block': 'using:\n    /Verse.org/Simulation\n    /Fortnite.com/Devices',
     'a using line with a dot': 'using. /Verse.org/Simulation',
     'a scoped specifier with an argument': 'X<scoped{A}>:int = 1',
+    'a field accessor': 'var Score<getter(GetScore)><setter(SetScore)>:int = external {}',
     'an indented comment': '<#> note\n    more\nX',
     'an option result': 'Find(X:int):?int =\n    option{X}',
     'a device': `lamp_device := class(creative_device):

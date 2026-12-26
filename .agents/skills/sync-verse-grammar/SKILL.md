@@ -1,132 +1,94 @@
 ---
 name: sync-verse-grammar
-description: Use when the user wants to update, sync, or refresh the highlightjs-verse package to match a new version of Epic's Verse VS Code extension (epicgames.verse), mentions that Verse keywords/operators/specifiers/colors have drifted from the official grammar, asks how to add a newly-shipped Verse language feature to the highlighter, or asks to cut a new release of highlightjs-verse to npm. Covers the upstream-to-dist sync loop specific to the d:/UEFN/Scripts/highlightjs-verse repo.
+description: Use when the user wants to update, sync, or refresh the highlightjs-verse package to match the current Verse language, mentions that Verse keywords/operators/specifiers/colors have drifted, asks how to add a newly shipped Verse language feature to the highlighter, asks about a failed "Check the Book of Verse" run, or asks to cut a new release of highlightjs-verse to npm.
 ---
 
 # Sync Verse Grammar
 
-Mirror changes from Epic's official Verse VS Code extension into the `highlightjs-verse` npm package, rebuild, and release.
+Bring the `highlightjs-verse` grammar and theme up to date with the Verse language, rebuild, and release.
 
-## When to use this skill
+**Do NOT use** for generic highlight.js grammar questions unrelated to Verse.
 
-- User says "Epic pushed a new Verse extension", "the grammar is out of date", "add the new `<foo>` keyword", "Verse added X, update the highlighter"
-- User asks to release / publish / bump version of `highlightjs-verse`
-- User notices miscolored tokens in Verse code rendered with this package and wants to fix them to match the official theme
-- User wants to add a new token type or CSS rule to match an upstream theme change
+## Sources
 
-**Do NOT use** for: generic highlight.js grammar questions unrelated to Verse, or changes to unrelated packages.
+Each question has one source. Do not answer it from another one.
 
-## Source of truth
+| Question | Source |
+| --- | --- |
+| Which words are released, and how are they used? | The [Book of Verse](https://github.com/verselang/book), public and CC0 |
+| Which words are reserved, and which specifiers exist? | The Verse compiler source (`ReservedSymbols.inl` for the reserved words), for a maintainer who has access. It is licensed: take the words, never the text. |
+| What ships now? | The `*.digest.verse` files of a current UEFN installation |
+| Which shape does a token have, and which color? | `verse.json` and `verse-dark.tmTheme.json` in Epic's VS Code extension `epicgames.verse`. The Book has a copy of the grammar in `docs/Assets/Verse.json`. |
 
-The repo tracks **Epic Games' VS Code extension `epicgames.verse`** — specifically two files inside the extension:
+The TextMate grammar does not show new words: the language gets words while the rules of that grammar stay the same. Never use it to decide that the word lists are complete.
 
-1. `verse.json` — TextMate grammar (drives [src/languages/verse.js](src/languages/verse.js))
-2. `verse-dark.tmTheme.json` — color theme (drives [styles/verse-dark.css](styles/verse-dark.css))
-
-Both are the authoritative inputs. If the user hasn't already diffed them, ask where the new versions are (local VS Code install under `~/.vscode/extensions/epicgames.verse-*/`, or the extension marketplace VSIX).
+Copy no file of the compiler or of the Book's `Tests/` folder into this repo.
 
 ## Workflow
 
-### 1. Diff the upstream grammar
+### 1. Find the gaps
 
-Pull the latest `verse.json` and `verse-dark.tmTheme.json` from the updated extension. Diff against whatever version the repo was last synced to. Focus on:
+```bash
+git clone --depth 1 https://github.com/verselang/book ../book
+node scripts/check-book.js ../book
+```
 
-- New entries under `keyword.control`, `keyword.declaration`, `keyword.operator.logical`
-- New class/effect/visibility specifiers (these are the ones most likely to drift — see Gotchas)
-- Changes to regex patterns for numbers, paths, escapes, char literals
-- New scopes that don't yet have a mapping
+The script runs the grammar on the `verse` code blocks of the Book. It lists each `<word>` without a scope, and each word of the grammar's own lists that renders as plain text or as a function name. The workflow `check-book.yml` runs it each month and by hand.
+
+For each line of its output:
+
+- The word belongs to the language: add it to the grammar (step 2).
+- The word is a name from the example, or is correct as it is: add it to `EXCEPTIONS` in the script with the reason.
+
+The script cannot see a new word that is not a specifier, such as a new block macro or a new built-in type. Compare the reserved words and the digests with the word lists for those.
 
 ### 2. Update the grammar
 
-Edit [src/languages/verse.js](src/languages/verse.js). The file has a scope → hljs-class mapping table in the header comment (lines 1-21) — **keep that table honest** when you touch anything.
+Edit [verse.js](../../../src/languages/verse.js). Its header comment maps each TextMate scope to a highlight.js class. Keep that table correct.
 
-Hotspots ordered by drift likelihood:
+- `BLOCK_MACROS`, `BUILTIN_TYPES` and `KEYWORDS`: the word lists. The comment above them says which words belong there, and when a word needs `|0`.
+- `TYPE_SPECIFIER`: declaration kinds, specifiers and effects. Epic's grammar treats them as plain identifiers, so they are added by hand. A word that is not reserved must count only in its specifier form, as `closed` does.
+- `OPERATOR`, `ESCAPE`, `NUMBER`, `PATH`, `CHAR_LITERAL`: change these only when the shape of the token changed.
 
-1. **`TYPE_SPECIFIER` regex** (around line 135) — a hardcoded alternation of `class|struct|interface|enum|module|trait|unique|abstract|concrete|final|internal|public|private|protected|override|transacts|varies|computes|converges|decides|no_rollback|suspends|native|epic_internal`. These are _not_ separate scopes in Epic's grammar (they're plain identifiers), but the package surfaces them as keywords for readability. **Any new effect specifier or visibility modifier Epic ships must be added here manually** — nothing else will catch it.
-2. **`KEYWORDS` object** (around line 29) — `keyword` / `built_in` / `type` / `literal` buckets. Map new control keywords to `keyword`, declaration-like keywords to `built_in` or `type`, true/false-style literals to `literal`.
-3. **`OPERATOR` regex** — if Epic introduces new operator glyphs (e.g. a new arrow form).
-4. **`ESCAPE`, `NUMBER`, `PATH`, `CHAR_LITERAL`** — only touch if upstream regexes changed.
+The `.hljs-*` class names are public API. Do not rename or remove one without a major version.
 
 ### 3. Update the theme
 
-Edit [styles/verse-dark.css](styles/verse-dark.css). Colors come from `verse-dark.tmTheme.json`. Rules:
+Edit [verse-dark.css](../../../styles/verse-dark.css) only when a color changed upstream or step 2 added a class.
 
-- Match hex values **exactly** to the upstream theme.
-- If a new token scope is introduced in step 2, add a matching `.hljs-<class>` rule.
-- Selectors like `.hljs-char\.escape` and `.hljs-title\.function` use backslash-escaped dots — hljs v11 naming convention. Don't "fix" them.
-- Keep `.hljs { background: transparent; }` — consumers style their own backgrounds.
+- Selectors such as `.hljs-char\.escape` and `.hljs-title\.function` have escaped dots on purpose.
+- Keep `.hljs { background: transparent; }`: sites set their own background.
 
-### 4. Update tests
+### 4. Test and build
 
-Add or update cases in [test/verse.test.js](test/verse.test.js) covering every new keyword / specifier / token you added. Then:
+Add a case to [verse.test.js](../../../test/verse.test.js) for each new word or token, then:
 
 ```bash
 npm test
-```
-
-### 5. Rebuild dist
-
-```bash
 npm run build
 ```
 
-This runs [build.mjs](build.mjs), which emits two targets via esbuild:
+Commit the changed `dist/` files with the change. CI fails when they are out of date.
 
-- `dist/verse.es.min.js` — ESM for bundlers
-- `dist/verse.min.js` — IIFE with auto-registration footer for `<script>` tags
+### 5. Update the changelog
 
-`prepublishOnly` also invokes this, but run it manually so you can inspect the diff before committing.
+Add an entry under `[Unreleased]` in [CHANGELOG.md](../../../CHANGELOG.md), in the format of the entries there.
 
-### 6. Update changelog and version
+## Release
 
-- Bump `version` in [package.json](package.json) following semver:
-    - **patch** — bug fix, color tweak, no new scopes
-    - **minor** — new keywords/tokens, backwards-compatible CSS additions
-    - **major** — scope renames, removed CSS classes, peer-dep bump, or anything that could break downstream themes
-- Add an entry to [CHANGELOG.md](CHANGELOG.md) matching the existing format.
+Release only when the user asks for it.
 
-### 7. Commit, tag, release
+1. Set `version` in `package.json` and `package-lock.json`, and move the `[Unreleased]` entries under it:
+    - **patch**: bug fix or color change, no new scopes
+    - **minor**: new words or tokens, CSS additions
+    - **major**: renamed scope, removed CSS class, or a higher peer dependency
+2. Merge that change to `main` through a pull request.
+3. Create a GitHub Release with the tag `vX.Y.Z`, the same version as `package.json`. The release workflow then publishes to npm.
 
-```bash
-git add -A
-git commit -m "feat: sync grammar with verse extension vX.Y"
-git tag vX.Y.Z
-git push origin main --tags
-```
-
-Then create a **GitHub Release** from the `vX.Y.Z` tag. The release workflow auto-publishes to npm via OIDC trusted publishing — no `NPM_TOKEN` secret involved (see commits `428ea51` / `1f16790` in history).
-
-The existing `release` skill automates steps 6-7 if available — prefer it over doing this by hand.
+Publishing uses npm trusted publishing (OIDC), so there is no npm token. When it fails with an authentication error, first check that the trusted publisher on npmjs.com names the current repository.
 
 ## Gotchas
 
-- **`TYPE_SPECIFIER` is the #1 drift source.** Epic keeps adding effect specifiers (`transacts`, `suspends`, `decides`, `varies`, `computes`, `converges`, `no_rollback`, `epic_internal`) and visibility modifiers. They are not scopes in the TextMate grammar, so a naive "diff the scopes" pass will miss them. Manually scan the Verse language reference's effects and modifiers lists.
-- **highlight.js peer dep is `>=11.0.0`.** Scope names (`title.function`, `char.escape`, `punctuation`, `subst`) follow hljs v11 conventions. If hljs ever renames scopes in a future major, both the grammar scopes _and_ the escaped-dot CSS selectors must move together.
-- **OIDC trusted publishing.** The GitHub → npm publish path depends on the repo being registered as a trusted publisher on npmjs.com. If that link is broken (e.g. repo renamed, org changed), releases will fail with an opaque auth error. Check npm's trusted-publisher config first before debugging the workflow.
-- **No automated upstream watcher.** Nothing monitors the `epicgames.verse` marketplace page. Upstream drift is only noticed when a user reports it. If the user wants this automated, a scheduled GitHub Action that downloads the VSIX and diffs `verse.json` is the right place — don't put that logic in the package itself.
-- **`case_insensitive: false`.** Verse is case-sensitive. Don't flip this even if it "fixes" a matching issue — you're probably missing a keyword, not a case bug.
-- **The line-comment regex uses a lookbehind `(?<!<)#(?!>)`** to avoid eating the `<#`/`#>` block comment delimiters. If you rewrite it, test nested block comments specifically — they're the usual regression site.
-- **Don't create empty `styles/*` or `dist/*` files on a branch.** `package.json` lists `dist/` in `files`, so stray empty files get shipped to npm.
-
-## Files you will almost always touch
-
-- [src/languages/verse.js](src/languages/verse.js) — grammar
-- [styles/verse-dark.css](styles/verse-dark.css) — theme
-- [test/verse.test.js](test/verse.test.js) — tests
-- [package.json](package.json) — version bump
-- [CHANGELOG.md](CHANGELOG.md) — release notes
-
-## Files you should rarely touch
-
-- [build.mjs](build.mjs) — only if adding a new output target
-- `.github/workflows/*` — only if the release path itself is changing
-- [README.md](README.md) — only if the public API or install instructions change
-
-## Validation checklist before tagging
-
-- [ ] `npm test` passes with new test cases covering every added keyword/specifier
-- [ ] `npm run build` succeeds and `dist/` files are regenerated
-- [ ] Scope → hljs-class table in the header of `src/languages/verse.js` still matches reality
-- [ ] Every new `.hljs-*` selector in `styles/verse-dark.css` has a corresponding scope in the grammar (and vice versa)
-- [ ] `CHANGELOG.md` and `package.json` version are in sync
-- [ ] Tag matches `v<package.json version>` exactly (release workflow filters on `v*`)
+- **Peer dependency `highlight.js >=11.0.0`.** Scope names follow the v11 conventions. If a later major version renames them, the grammar and the CSS selectors must change together.
+- **`case_insensitive: false`.** Verse is case-sensitive. When a word does not match, a word is missing; do not change this setting.
+- **Comments.** `<#`, `#>`, `<#>` and `#` share characters, and block comments nest. After a change to one of these rules, run the comment tests first.

@@ -248,7 +248,9 @@ function hljsDefineVerse(hljs) {
     //                      suspends reads writes allocates predicts
     //   Function attrs:    localizes constructor
     //   Interop:           native native_callable
-    // closed is not reserved, so it counts only between < and >.
+    //   Field accessors:   getter setter remover
+    // closed and the accessors are not reserved, so they count only in the
+    // forms <closed> and <getter(...)>.
     // For auto-detection, a specifier counts only right after a name or a
     // parenthesis: after another tag, `<a><module>` is XML.
     var SPECIFIERS = 'class|struct|interface|enum|module|trait|unique|abstract|concrete|final_super_base|' +
@@ -259,8 +261,8 @@ function hljsDefineVerse(hljs) {
     var TYPE_SPECIFIER = {
         scope: 'keyword',
         variants: [
-            { match: '(?<=(?:\\)|(?<![<>/\\w])\\w+)<)(?:(?:' + SPECIFIERS + ')(?=>|\\{[^{}\\n]*\\}>)|closed(?=>))', relevance: 10 },
-            { match: '\\b(?:' + SPECIFIERS + ')\\b|(?<=<)closed(?=>)', relevance: 0 }
+            { match: '(?<=(?:\\)|(?<![<>/\\w])\\w+)<)(?:(?:' + SPECIFIERS + ')(?=>|\\{[^{}\\n]*\\}>)|closed(?=>)|(?:getter|setter|remover)(?=\\([^()\\n]*\\)>))', relevance: 10 },
+            { match: '\\b(?:' + SPECIFIERS + ')\\b|(?<=<)(?:closed(?=>)|(?:getter|setter|remover)(?=\\())', relevance: 0 }
         ]
     };
 
