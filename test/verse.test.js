@@ -169,6 +169,20 @@ describe('highlightjs-verse', () => {
             expectToken('"a <#> b"', 'string', '"a <#> b"');
         });
 
+        test('an escaped quote in an interpolation does not open a string', () => {
+            expect(highlight('"{Foo(\\"x\\")}"\nBar()')).toMatch(/&quot;<\/span>\n<span class="hljs-title function_">Bar<\/span>\(\)$/);
+        });
+
+        test('a stray { in a string ends at the next }', () => {
+            const html = highlight('Msg := "a { b"\nFoo() := {1}\nBar := "z"');
+            expect(html).toContain('</span></span>\n<span class="hljs-title function_">Bar</span>');
+        });
+
+        test.each(['"{open} {class} {using}"', '"<# a #>"'])('string text adds no Verse relevance beyond the braces: %s', (code) => {
+            const braces = (code.match(/{/g) || []).length;
+            expect(hljs.highlight(code, { language: 'verse' }).relevance).toBe(braces);
+        });
+
         test('escaped braces do not open an interpolation', () => {
             const html = highlight('"Braces \\{ and \\} around {Name}"');
             expect(html.match(/hljs-subst/g)).toHaveLength(1);
@@ -460,11 +474,6 @@ describe('highlightjs-verse', () => {
         test('an identifier that starts with a logical operator is still an identifier', () => {
             expectToken('notify(Player)', 'title function_', 'notify');
             expectToken('order := 3', 'title function_', 'order');
-        });
-
-        test('division without spaces is an operator, not a path', () => {
-            expect(highlight('A/B')).toBe('A<span class="hljs-operator">/</span>B');
-            expect(highlight('(A)/B')).toBe('(A)<span class="hljs-operator">/</span>B');
         });
 
         test('comparison with a number is not a function name', () => {

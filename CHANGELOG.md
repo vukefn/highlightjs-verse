@@ -18,7 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - A macro name before a colon at the end of a line is no longer a function name. ([#25])
 - Code in a string interpolation is highlighted the same as code outside a string, and nested braces no longer end the interpolation early. ([#25])
 - `<# ... #>` inside a string is a comment. ([#25])
-- `A/B` is a division and not a path, `X<10` is a comparison and not a function name, and `12.34f64` is one number. ([#25])
+- `X<10` is a comparison and not a function name, and `12.34f64` is one number. ([#25])
 
 ## [1.3.1] - 2026-12-14
 

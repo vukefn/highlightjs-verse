@@ -138,20 +138,26 @@ function hljsDefineVerse(hljs) {
 
     // --- String interpolation: {expr} inside strings ---------------------
     // Official scope: constant.character.escape for { and }
+    // The variants are filled below: their rules contain STRING, which
+    // contains this.
     var INTERPOLATION = {
         scope: 'subst',
-        begin: '\\{',
         end: '\\}',
         keywords: KEYWORDS,
-        contains: []  // filled below: its rules contain STRING, which contains it
+        variants: []
     };
+
+    // Words in the strings of other languages must not score as Verse.
+    function withoutRelevance(rule) {
+        return Object.assign({}, rule, { relevance: 0 });
+    }
 
     // --- Double-quoted string: "..." -------------------------------------
     var STRING = {
         scope: 'string',
         begin: '"',
         end: '"|$',
-        contains: [ESCAPE, INTERPOLATION, BLOCK_COMMENT],
+        contains: [ESCAPE, INTERPOLATION, withoutRelevance(BLOCK_COMMENT)],
         relevance: 0
     };
 
@@ -181,11 +187,11 @@ function hljsDefineVerse(hljs) {
 
     // --- Paths: /Package/Module/Type -------------------------------------
     // Official scope: constant.language.path.verse -> blue via constant.language
-    // A slash directly after an operand (A/B) is a division, except in
-    // using { A/B }, a relative path. The (?=/) keeps the lookbehind cheap.
+    // A division without spaces (A/B) reads as a path too: a relative path,
+    // as in using { A/B }, looks the same.
     var PATH = {
         scope: 'link',
-        match: '(?=/)(?:(?<![\\w)\\]}])|(?<=\\busing\\s*\\{[^}\\n]*))/[A-Za-z_][A-Za-z0-9_.@/-]*',
+        match: '/[A-Za-z_][A-Za-z0-9_.@/-]*',
         relevance: 5
     };
 
@@ -283,17 +289,31 @@ function hljsDefineVerse(hljs) {
         OPERATOR
     ];
 
-    // Pairs the braces inside an interpolation, so that the inner } of
-    // "{array{1}}" does not end it.
+    // ESCAPE comes first, so that \" in the braces does not open a string.
+    var INTERPOLATED_CODE = [ESCAPE].concat(CODE.map(withoutRelevance));
+
     var NESTED_BRACES = {
         begin: '\\{',
         end: '\\}',
         keywords: KEYWORDS,
-        contains: ['self'].concat(CODE),
+        contains: ['self'].concat(INTERPOLATED_CODE),
         relevance: 0
     };
 
-    INTERPOLATION.contains = [NESTED_BRACES].concat(CODE);
+    // Text up to the closing brace on the same line, with two levels of
+    // braces inside it.
+    var BALANCED = '[^{}\\n]*';
+    for (var level = 0; level < 2; level++) {
+        BALANCED = '(?:[^{}\\n]|\\{' + BALANCED + '\\})*';
+    }
+
+    // Braces are paired only when the interpolation closes on its line.
+    // Without that check, a stray { in a string would pair every later brace
+    // and colour the rest of the file; the second variant ends at the next }.
+    INTERPOLATION.variants = [
+        { begin: '\\{(?=' + BALANCED + '\\})', contains: [NESTED_BRACES].concat(INTERPOLATED_CODE) },
+        { begin: '\\{', contains: INTERPOLATED_CODE }
+    ];
 
     // Base text color set to #b9d6ff (variable/identifier) in CSS,
     // so unmatched identifiers naturally appear light blue.
