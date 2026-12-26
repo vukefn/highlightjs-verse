@@ -55,7 +55,8 @@ using namespace System.IO
 Get-ChildItem $Path | ForEach-Object { Copy-Item $_ }`,
     'XML with tags on one line': '<project><modules><module>core</module><module>web</module></modules></project>',
     'XML with text beside the tags': '<p>Hello there<open>x</open> foo<module>y</module></p>',
-    'C++ with a specifier name as a type': 'std::vector<module> m;\nstd::unique_ptr<module> p;',
+    'C++ with a specifier name as a type': 'std::vector<open> m;\nstd::unique_ptr<open> p;',
+    'C++ with a call that takes a specifier name as a type': 'auto p = std::make_unique<module>(); return static_cast<module>(p);',
     'Go with a package named module': 'func main() {\n    m := module.NewManager()\n    return m\n}',
     'XML with specifier names as tags': '<config><open>true</open><closed>false</closed></config>',
     'shell with paths': 'cp /usr/local/bin/tool /opt/bar\ncat /etc/hosts | grep local'
@@ -63,9 +64,13 @@ Get-ChildItem $Path | ForEach-Object { Copy-Item $_ }`,
 
 const VERSE = {
     'a using line': 'using { /Fortnite.com/Devices }',
+    'a using line with a local module': 'using { MyModule.Sub }',
     'an indented using block': 'using:\n    /Verse.org/Simulation\n    /Fortnite.com/Devices',
     'a using line with a dot': 'using. /Verse.org/Simulation',
     'a scoped specifier with an argument': 'X<scoped{A}>:int = 1',
+    'a scoped specifier on several lines': 'Score<scoped {\n    A,\n    B}>:int = 0',
+    'a class on the line after the name': 'my_device :=\n    class(creative_device):\n        Speed:float = 2.0',
+    'a struct with fields on their own lines': 'p := struct{\n    X:int\n    Y:int\n}',
     'a parametric class': 'my_class(t:type) := class:\n    X:t',
     'an extension method': '(X:int).Double():int =\n    X * 2',
     'an operator name': "operator'+'<public>(A:int, B:int)<computes>:int =\n    A",

@@ -214,8 +214,8 @@ function hljsDefineVerse(hljs) {
 
     // `:= class` and the like. A bare word after := is also Go or a Makefile,
     // and so is `struct{` without a field.
-    var TYPE_DEFINITION = '[ \\t]*:=[ \\t]*(?:(?:class|enum|module)[ \\t]*[<(:{]|' +
-        '(?:struct|interface)[ \\t]*(?:[<(:]|\\{[ \\t]*\\w+[ \\t]*:))';
+    var TYPE_DEFINITION = '[ \\t]*:=\\s*(?:(?:class|enum|module)[ \\t]*[<(:{]|' +
+        '(?:struct|interface)[ \\t]*(?:[<(:]|\\{\\s*\\w+[ \\t]*:))';
 
     // --- Function / method call: name( or name<spec> ---------------------
     // Epic's grammar scopes a called name as variable.verse, like any other
@@ -265,9 +265,11 @@ function hljsDefineVerse(hljs) {
     // forms <closed> and <getter(...)>.
     // For auto-detection, a specifier counts only right after a name or a
     // parenthesis, and not before a word or a closing tag: `<a><module>` and
-    // `a<open>b</open>` are XML, `vector<module> m` is C++. Only `var<private>`
-    // has a name after it.
-    var SPECIFIERS = 'class|struct|interface|enum|module|trait|unique|abstract|concrete|final_super_base|' +
+    // `a<open>b</open>` are XML, `vector<open> m` is C++. Only `var<private>`
+    // has a name after it. A declaration kind is never a specifier, and
+    // `make_unique<module>()` is C++.
+    var DECLARATION_KINDS = 'class|struct|interface|enum|module|trait';
+    var SPECIFIERS = 'unique|abstract|concrete|final_super_base|' +
         'final_super|final|castable|persistable|persistent|uht_comparable|' +
         'module_scoped_var_weak_map_key|open|internal|public|private|protected|scoped|epic_internal|' +
         'override|transacts|varies|computes|converges|decides|no_rollback|suspends|reads|writes|' +
@@ -275,8 +277,8 @@ function hljsDefineVerse(hljs) {
     var TYPE_SPECIFIER = {
         scope: 'keyword',
         variants: [
-            { match: '(?<=(?:\\)|(?<![<>/\\w])\\w+(?:\'[^\'\\n]*\')?)<)(?:(?<=\\bvar<)|(?!\\w+>[ \\t]*(?:\\w|</)))(?:(?:' + SPECIFIERS + ')(?=>|\\{[^{}\\n]*\\}>)|closed(?=>)|(?:getter|setter|remover)(?=\\([^()\\n]*\\)>))', relevance: 10 },
-            { match: '\\b(?:' + SPECIFIERS + ')\\b|(?<=<)(?:closed(?=>)|(?:getter|setter|remover)(?=\\())', relevance: 0 }
+            { match: '(?<=(?:\\)|(?<![<>/\\w])\\w+(?:\'[^\'\\n]*\')?)<)(?:(?<=\\bvar<)|(?!\\w+>[ \\t]*(?:\\w|</)))(?:(?:' + SPECIFIERS + ')(?=>|\\s*\\{[^{}]{0,500}\\}>)|closed(?=>)|(?:getter|setter|remover)(?=\\([^()\\n]*\\)>))', relevance: 10 },
+            { match: '\\b(?:' + DECLARATION_KINDS + '|' + SPECIFIERS + ')\\b|(?<=<)(?:closed(?=>)|(?:getter|setter|remover)(?=\\())', relevance: 0 }
         ]
     };
 
@@ -284,7 +286,7 @@ function hljsDefineVerse(hljs) {
     var USING = {
         scope: 'keyword',
         variants: [
-            { match: /\busing(?=\s*[{:.]\s*\/[A-Za-z_])/, relevance: 10 },
+            { match: /\busing(?=\s*(?:[{:.]\s*\/[A-Za-z_]|\{\s*[A-Za-z_][\w.]*\s*\}))/, relevance: 10 },
             { match: /\busing\b/, relevance: 0 }
         ]
     };
