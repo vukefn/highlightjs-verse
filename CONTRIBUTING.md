@@ -32,7 +32,7 @@ The grammar is a [highlight.js language definition](https://highlightjs.readthed
 
 ## Theme
 
-The `verse-dark` theme in `styles/verse-dark.css` uses colors from Epic Games' official VS Code Verse extension. If you're adding new token types, make sure to add corresponding CSS rules.
+The colors in `styles/verse-dark.css` are based on Epic Games' official VS Code Verse extension. `styles/verse-dark-scoped.css` applies the same colors to `.language-verse` blocks only. If you add a token type, add its CSS rule to both files; `test/styles.test.js` checks that they agree.
 
 ## Releases
 

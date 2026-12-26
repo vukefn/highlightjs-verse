@@ -5,17 +5,20 @@
  * from the VS Code Verse extension (epicgames.verse).
  *
  * Scope -> color mapping (verse-dark):
- *   keyword.control      (#569cd6 blue)      -> hljs keyword
+ *   keyword.control      (#569cd6 blue)       -> hljs keyword
  *   keyword.declaration  (#8499b7 slate blue) -> hljs built_in / type
  *   keyword.operator     (#77AFAF teal)       -> hljs operator
  *   entity.name.function (#e5c2ff purple)     -> hljs title.function
- *   variable             (#b9d6ff light blue) -> hljs variable
+ *   variable             (#b9d6ff light blue) -> no scope, the theme's base text color
  *   punctuation.definition.tag (#8499b7 slate) -> hljs punctuation
  *   constant.language    (#569cd6 blue)       -> hljs link (paths)
  *   constant.numeric     (#c2ddb4 light green) -> hljs number
  *   comment              (#77B06B green)       -> hljs comment
  *   string               (#C09077 tan)         -> hljs string
  *   constant.character.escape (#B89047 gold)   -> hljs char.escape
+ *
+ * Some words get a scope here that Epic's grammar does not give them. The
+ * comments on those rules say so.
  *
  * @see https://dev.epicgames.com/documentation/en-us/uefn/verse-language-reference
  */
@@ -25,7 +28,8 @@ function hljsDefineVerse(hljs) {
     //   keyword  -> keyword.control.verse  (#569cd6 blue)
     //   built_in -> keyword.declaration.verse (#8499b7 slate blue)
     //   type     -> keyword.declaration.verse (#8499b7 slate blue)
-    //   literal  -> constant.language (#569cd6 blue)
+    //   literal  -> the color of constant.language (#569cd6 blue); Epic's
+    //               grammar scopes true and false as plain identifiers
     //
     // Epic's grammar scopes the literal words in KEYWORDS below and nothing
     // in BLOCK_MACROS or BUILTIN_TYPES. Those are added for readability the
@@ -209,7 +213,8 @@ function hljsDefineVerse(hljs) {
     var TYPE_AND_VALUE = '(?:\\[[^\\]\\n]*\\]\\??)*[A-Za-z_][\\w.]*(?:\\([^()\\n]*\\))?[ \\t]*=(?![=>])';
 
     // --- Function / method call: name( or name<spec> ---------------------
-    // Official scope: entity.name.function.verse (#e5c2ff purple)
+    // Epic's grammar scopes a called name as variable.verse, like any other
+    // identifier. The definition color here improves readability.
     // Matches identifiers before ( or <word, so not before <# or in X<10
     var FUNCTION_CALL = {
         scope: 'title.function',
@@ -234,8 +239,10 @@ function hljsDefineVerse(hljs) {
     };
 
     // --- Class/struct/interface/enum specifiers ---------------------------
-    // Not separate keywords in the official grammar (just identifiers),
-    // but highlighting these as keywords improves readability.
+    // Epic's grammar has no list of these words. It scopes a whole <...>
+    // specifier, brackets included, as punctuation.definition.tag (#8499b7
+    // slate blue), and a word outside brackets, such as class, as an
+    // identifier. Highlighting them as keywords improves readability.
     // Grouped by kind:
     //   Declaration kinds: class struct interface enum module trait
     //   Class modifiers:   unique abstract concrete final final_super final_super_base
