@@ -28,6 +28,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - `<# ... #>` inside a string is a comment. ([#25])
 - `X<10` is a comparison and not a function name, and `12.34f64` is one number. ([#25])
 - `import` works on every supported Node version, and the README example compiles with `moduleResolution: nodenext`. The existing files in `dist/` keep their names. ([#28])
+- Auto-detection no longer picks Verse for code in other languages, such as Java, C#, Go or shell. It now counts only what is typical of Verse: a specifier in angle brackets, `using` with a path, Verse-style definitions and `<#>` comments. ([#26])
 
 ## [1.3.1] - 2026-12-14
 
@@ -86,6 +87,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 [#10]: https://github.com/vukefn/highlightjs-verse/issues/10
 [#11]: https://github.com/vukefn/highlightjs-verse/issues/11
 [#25]: https://github.com/vukefn/highlightjs-verse/issues/25
+[#26]: https://github.com/vukefn/highlightjs-verse/issues/26
 [#27]: https://github.com/vukefn/highlightjs-verse/issues/27
 [#28]: https://github.com/vukefn/highlightjs-verse/issues/28
 [#33]: https://github.com/vukefn/highlightjs-verse/issues/33

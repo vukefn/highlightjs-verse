@@ -38,18 +38,22 @@ function hljsDefineVerse(hljs) {
     // Epic's digests use as language words, unreleased await and upon
     // included. A word that neither uses, such as dictate, stays out.
     //
-    // `|0` zeroes a word's auto-detection relevance. Every word that is a
-    // keyword, builtin or everyday name in other languages carries it, or a
-    // plain C or JS snippet fed to highlightAuto scores as Verse.
-    var BLOCK_MACROS = 'if for loop|0 block|0 case|0 defer|0 spawn|0 race|0 sync|0 rush branch let|0 batch|0 first|0 assert|0 profile|0 await|0 upon|0 external|0';
-    var BUILTIN_TYPES = 'int|0 float|0 string|0 void|0 char|0 char32|0 logic any|0 comparable tuple|0 rational array|0 map|0 weak_map option generator|0 ' +
-        'type|0 subtype|0 castable_subtype concrete_subtype castable_concrete_subtype';
-    var KEYWORDS = {
+    // No word here is Verse alone, so none counts for auto-detection: other
+    // languages use them as keywords, builtins or everyday names. Only the
+    // rules with a relevance above 0 make highlightAuto choose Verse.
+    var BLOCK_MACROS = 'if for loop block case defer spawn race sync rush branch let batch first assert profile await upon external';
+    var BUILTIN_TYPES = 'int float string void char char32 logic any comparable tuple rational array map weak_map option generator ' +
+        'type subtype castable_subtype concrete_subtype castable_concrete_subtype';
+    var WORDS = {
         keyword: 'return yield break continue',
         built_in: 'with do until catch then else of at over when where while next ' + BLOCK_MACROS,
         type: 'var set ref alias live in is ' + BUILTIN_TYPES,
         literal: 'true false'
     };
+    var KEYWORDS = {};
+    Object.keys(WORDS).forEach(function (bucket) {
+        KEYWORDS[bucket] = WORDS[bucket].replace(/\w+/g, '$&|0');
+    });
 
     var LOGICAL_WORDS = 'and|or|not';
 
@@ -59,11 +63,10 @@ function hljsDefineVerse(hljs) {
     // rejects `if` at its first letter, the engine retries one character on
     // and `f (` would match.
     var NOT_KEYWORD = '\\b(?!(?:' +
-        Object.keys(KEYWORDS)
-            .map(function (bucket) { return KEYWORDS[bucket]; })
+        Object.keys(WORDS)
+            .map(function (bucket) { return WORDS[bucket]; })
             .join(' ')
             .split(' ')
-            .map(function (word) { return word.split('|')[0]; })
             .join('|') +
         '|' + LOGICAL_WORDS + ')\\b)';
     var IDENT = "[A-Za-z_]\\w*(?:'[^']*')?";
@@ -77,7 +80,7 @@ function hljsDefineVerse(hljs) {
         begin: /<#(?!>)/,
         end: /(?<!<)#>/,
         contains: ['self'],
-        relevance: 10
+        relevance: 1
     };
 
     // Leading-space count from an offset. A raw count agrees with the
@@ -100,7 +103,7 @@ function hljsDefineVerse(hljs) {
         end: /\r?\n/,
         excludeEnd: true,
         contains: [BLOCK_COMMENT],
-        relevance: 10,
+        relevance: 5,
         'on:begin': function (match, response) {
             var lineStart = match.input.lastIndexOf('\n', match.index - 1) + 1;
             response.data.indent = indentOf(match.input, lineStart);
@@ -148,12 +151,16 @@ function hljsDefineVerse(hljs) {
         scope: 'subst',
         end: '\\}',
         keywords: KEYWORDS,
-        variants: []
+        variants: [],
+        relevance: 0
     };
 
     // Words in the strings of other languages must not score as Verse.
     function withoutRelevance(rule) {
-        return Object.assign({}, rule, { relevance: 0 });
+        var quiet = Object.assign({}, rule, { relevance: 0 });
+        // A variant's own relevance wins over the rule's.
+        if (rule.variants) quiet.variants = rule.variants.map(withoutRelevance);
+        return quiet;
     }
 
     // --- Double-quoted string: "..." -------------------------------------
@@ -196,8 +203,19 @@ function hljsDefineVerse(hljs) {
     var PATH = {
         scope: 'link',
         match: '/[A-Za-z_][A-Za-z0-9_.@/-]*',
-        relevance: 5
+        relevance: 0
     };
+
+    // `type =` on one line, for the text after a colon. With a bare name
+    // before it, the shape is Verse only at the start of a line: other
+    // languages open with let, val or def.
+    var LINE_START = '(?<=^[ \\t]*)';
+    var TYPE_AND_VALUE = '(?:\\[[^\\]\\n]*\\]\\??)*[A-Za-z_][\\w.]*(?:\\([^()\\n]*\\))?[ \\t]*=(?![=>])';
+
+    // `:= class` and the like. A bare word after := is also Go or a Makefile,
+    // and so is `struct{` without a field.
+    var TYPE_DEFINITION = '[ \\t]*:=\\s*(?:(?:class|enum|module)[ \\t]*[<(:{]|' +
+        '(?:struct|interface)[ \\t]*(?:[<(:]|\\{\\s*\\w+[ \\t]*:))';
 
     // --- Function / method call: name( or name<spec> ---------------------
     // Epic's grammar scopes a called name as variable.verse, like any other
@@ -205,8 +223,10 @@ function hljsDefineVerse(hljs) {
     // Matches identifiers before ( or <word, so not before <# or in X<10
     var FUNCTION_CALL = {
         scope: 'title.function',
-        match: NOT_KEYWORD + IDENT + '(?=\\s*(?:\\(|<[A-Za-z_]))',
-        relevance: 0
+        variants: [
+            { match: '(?<=^[ \\t]*(?:\\([^()\\n]*\\)\\.)?)' + NOT_KEYWORD + IDENT + '(?=[ \\t]*\\((?:[^()\\n]|\\([^()\\n]*\\))*\\)(?:[ \\t]*:[ \\t]*\\??' + TYPE_AND_VALUE + '|' + TYPE_DEFINITION + '))', relevance: 5 },
+            { match: NOT_KEYWORD + IDENT + '(?=\\s*(?:\\(|<[A-Za-z_]))', relevance: 0 }
+        ]
     };
 
     // --- Definition: name : type or name := -----------------------------
@@ -216,8 +236,11 @@ function hljsDefineVerse(hljs) {
     // a line is a macro with an indented block, not a definition.
     var DEFINITION = {
         scope: 'title.function',
-        match: NOT_KEYWORD + IDENT + '(?=[ \\t]*(?::[ \\t]*[A-Za-z_({/\\[]|:=))',
-        relevance: 0
+        variants: [
+            { match: LINE_START + NOT_KEYWORD + IDENT + '(?=[ \\t]*:[ \\t]*' + TYPE_AND_VALUE + ')', relevance: 1 },
+            { match: NOT_KEYWORD + IDENT + '(?=' + TYPE_DEFINITION + ')', relevance: 5 },
+            { match: NOT_KEYWORD + IDENT + '(?=[ \\t]*(?::[ \\t]*[A-Za-z_({/\\[]|:=))', relevance: 0 }
+        ]
     };
 
     // --- Class/struct/interface/enum specifiers ---------------------------
@@ -240,17 +263,32 @@ function hljsDefineVerse(hljs) {
     //   Field accessors:   getter setter remover
     // closed and the accessors are not reserved, so they count only in the
     // forms <closed> and <getter(...)>.
+    // For auto-detection, a specifier counts only right after a name or a
+    // parenthesis, and not before a word or a closing tag: `<a><module>` and
+    // `a<open>b</open>` are XML, `vector<open> m` is C++. Only `var<private>`
+    // has a name after it. A declaration kind is never a specifier, and
+    // `make_unique<module>()` is C++.
+    var DECLARATION_KINDS = 'class|struct|interface|enum|module|trait';
+    var SPECIFIERS = 'unique|abstract|concrete|final_super_base|' +
+        'final_super|final|castable|persistable|persistent|uht_comparable|' +
+        'module_scoped_var_weak_map_key|open|internal|public|private|protected|scoped|epic_internal|' +
+        'override|transacts|varies|computes|converges|decides|no_rollback|suspends|reads|writes|' +
+        'allocates|predicts|localizes|constructor|native_callable|native';
     var TYPE_SPECIFIER = {
-        match: /\b(class|struct|interface|enum|module|trait|unique|abstract|concrete|final_super_base|final_super|final|castable|persistable|persistent|uht_comparable|module_scoped_var_weak_map_key|open|internal|public|private|protected|scoped|epic_internal|override|transacts|varies|computes|converges|decides|no_rollback|suspends|reads|writes|allocates|predicts|localizes|constructor|native_callable|native)\b|(?<=<)(?:closed(?=>)|(?:getter|setter|remover)(?=\())/,
         scope: 'keyword',
-        relevance: 5
+        variants: [
+            { match: '(?<=(?:\\)|(?<![<>/\\w])\\w+(?:\'[^\'\\n]*\')?)<)(?:(?<=\\bvar<)|(?!\\w+>[ \\t]*(?:\\w|</)))(?:(?:' + SPECIFIERS + ')(?=>|\\s*\\{[^{}]{0,500}\\}>)|closed(?=>)|(?:getter|setter|remover)(?=\\([^()\\n]*\\)>))', relevance: 10 },
+            { match: '\\b(?:' + DECLARATION_KINDS + '|' + SPECIFIERS + ')\\b|(?<=<)(?:closed(?=>)|(?:getter|setter|remover)(?=\\())', relevance: 0 }
+        ]
     };
 
     // --- Using statement -------------------------------------------------
     var USING = {
-        match: /\b(using)\b/,
         scope: 'keyword',
-        relevance: 10
+        variants: [
+            { match: /\busing(?=\s*(?:[{:.]\s*\/[A-Za-z_]|\{\s*[A-Za-z_][\w.]*\s*\}))/, relevance: 10 },
+            { match: /\busing\b/, relevance: 0 }
+        ]
     };
 
     // --- Operators -------------------------------------------------------

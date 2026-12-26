@@ -178,9 +178,8 @@ describe('highlightjs-verse', () => {
             expect(html).toContain('</span></span>\n<span class="hljs-title function_">Bar</span>');
         });
 
-        test.each(['"{open} {class} {using}"', '"<# a #>"'])('string text adds no Verse relevance beyond the braces: %s', (code) => {
-            const braces = (code.match(/{/g) || []).length;
-            expect(hljs.highlight(code, { language: 'verse' }).relevance).toBe(braces);
+        test.each(['"{open} {class} {using}"', '"<# a #>"'])('string text adds no Verse relevance: %s', (code) => {
+            expect(hljs.highlight(code, { language: 'verse' }).relevance).toBe(0);
         });
 
         test('escaped braces do not open an interpolation', () => {
@@ -293,15 +292,19 @@ describe('highlightjs-verse', () => {
             expect(highlight(code)).toContain(`<span class="hljs-title function_">${name}</span>`);
         });
 
-        test('the identifier guard covers every keyword bucket and logical operator, and carries no relevance suffix', () => {
+        test('every identifier guard covers every keyword bucket and logical operator, and carries no relevance suffix', () => {
             const lang = verse({});
-            const guard = lang.contains.find(rule => rule.scope === 'title.function').match;
-            const guarded = guard.match(/\(\?:([^)]*)\)/)[1].split('|');
             const keywords = Object.keys(lang.keywords)
                 .flatMap(bucket => lang.keywords[bucket].split(' '))
                 .map(entry => entry.split('|')[0]);
-            expect(new Set(guarded)).toEqual(new Set([...keywords, 'and', 'or', 'not']));
-            expect(guarded).not.toContain('0');
+            const guards = lang.contains
+                .filter(rule => rule.scope === 'title.function')
+                .flatMap(rule => rule.variants)
+                .map(variant => variant.match.match(/\(\?!\(\?:([^)]*)\)/)[1].split('|'));
+            expect(guards.length).toBeGreaterThan(0);
+            guards.forEach((guarded) => {
+                expect(new Set(guarded)).toEqual(new Set([...keywords, 'and', 'or', 'not']));
+            });
         });
 
         test('a word that neither the Book nor a digest uses stays plain', () => {

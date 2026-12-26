@@ -6,7 +6,7 @@ describe('check-book', () => {
         for (const word of ['return', 'if', 'int', 'true', 'using', 'transacts', 'closed', 'getter', 'and']) {
             expect(words).toContain(word);
         }
-        expect(words).not.toContain('b');
+        for (const word of ['b', 'A', 'Za']) expect(words).not.toContain(word);
     });
 
     test('reads only the verse blocks, with the line each starts on', () => {
