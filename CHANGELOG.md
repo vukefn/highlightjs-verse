@@ -13,6 +13,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Built-in type words `type subtype castable_subtype concrete_subtype castable_concrete_subtype weak_map generator char32` are highlighted as types, also before a parenthesis. ([#25])
 - The specifier `closed`, only as `<closed>`. ([#25])
 
+### Changed
+
+- The CommonJS types now describe what `require('highlightjs-verse')` returns: the language function itself. TypeScript code that reads `.default` from it no longer compiles; remove `.default`, which was always `undefined` at run time. A default import with `moduleResolution: node` now needs `esModuleInterop` or `allowSyntheticDefaultImports`. ([#28])
+
 ### Fixed
 
 - Escape sequences such as `\n` get their gold color in `verse-dark.css`. ([#27])
@@ -22,6 +26,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Code in a string interpolation is highlighted the same as code outside a string, and nested braces no longer end the interpolation early. ([#25])
 - `<# ... #>` inside a string is a comment. ([#25])
 - `X<10` is a comparison and not a function name, and `12.34f64` is one number. ([#25])
+- `import` works on every supported Node version, and the README example compiles with `moduleResolution: nodenext`. The existing files in `dist/` keep their names. ([#28])
 
 ## [1.3.1] - 2026-12-14
 
@@ -81,3 +86,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 [#11]: https://github.com/vukefn/highlightjs-verse/issues/11
 [#25]: https://github.com/vukefn/highlightjs-verse/issues/25
 [#27]: https://github.com/vukefn/highlightjs-verse/issues/27
+[#28]: https://github.com/vukefn/highlightjs-verse/issues/28

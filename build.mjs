@@ -1,13 +1,17 @@
 import { build } from 'esbuild';
+import { copyFile } from 'node:fs/promises';
 
 // ESM build for bundlers (Vite, webpack, etc.)
 await build({
     entryPoints: ['src/languages/verse.js'],
-    outfile: 'dist/verse.es.min.js',
+    outfile: 'dist/verse.es.min.mjs',
     format: 'esm',
     bundle: true,
     minify: true,
 });
+
+// Keep the old URL for consumers linking directly to the ESM build.
+await copyFile('dist/verse.es.min.mjs', 'dist/verse.es.min.js');
 
 // IIFE build for browser <script> tags — auto-registers with global hljs
 await build({
@@ -22,4 +26,4 @@ await build({
     },
 });
 
-console.log('Built dist/verse.es.min.js and dist/verse.min.js');
+console.log('Built ESM and browser dist files');
