@@ -13,6 +13,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - The specifier `closed`, only as `<closed>`. ([#25])
 - The field accessors `getter`, `setter` and `remover`, only as `<getter(...)>`. ([#33])
 
+### Changed
+
+- The CommonJS types now describe what `require('highlightjs-verse')` returns: the language function itself. TypeScript code that reads `.default` from it no longer compiles; remove `.default`, which was always `undefined` at run time. A default import with `moduleResolution: node` now needs `esModuleInterop` or `allowSyntheticDefaultImports`. ([#28])
+
 ### Fixed
 
 - `and`, `or` and `not` before a parenthesis are operators, not function names. ([#25])
@@ -20,6 +24,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - Code in a string interpolation is highlighted the same as code outside a string, and nested braces no longer end the interpolation early. ([#25])
 - `<# ... #>` inside a string is a comment. ([#25])
 - `X<10` is a comparison and not a function name, and `12.34f64` is one number. ([#25])
+- `import` works on every supported Node version, and the README example compiles with `moduleResolution: nodenext`. The existing files in `dist/` keep their names. ([#28])
 
 ## [1.3.1] - 2026-12-14
 
@@ -78,4 +83,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 [#10]: https://github.com/vukefn/highlightjs-verse/issues/10
 [#11]: https://github.com/vukefn/highlightjs-verse/issues/11
 [#25]: https://github.com/vukefn/highlightjs-verse/issues/25
+[#28]: https://github.com/vukefn/highlightjs-verse/issues/28
 [#33]: https://github.com/vukefn/highlightjs-verse/issues/33

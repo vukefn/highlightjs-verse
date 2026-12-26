@@ -3,13 +3,18 @@
     "version": "1.3.1",
     "description": "Verse (Epic Games UEFN) language grammar and theme for highlight.js",
     "main": "src/languages/verse.js",
-    "module": "dist/verse.es.min.js",
+    "module": "dist/verse.es.min.mjs",
     "types": "src/languages/verse.d.ts",
     "exports": {
         ".": {
-            "types": "./src/languages/verse.d.ts",
-            "import": "./dist/verse.es.min.js",
-            "require": "./src/languages/verse.js",
+            "import": {
+                "types": "./src/languages/verse.d.mts",
+                "default": "./dist/verse.es.min.mjs"
+            },
+            "require": {
+                "types": "./src/languages/verse.d.ts",
+                "default": "./src/languages/verse.js"
+            },
             "default": "./src/languages/verse.js"
         },
         "./styles/*": "./styles/*"
