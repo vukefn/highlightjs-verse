@@ -32,22 +32,26 @@ function hljsDefineVerse(hljs) {
     //               grammar scopes true and false as plain identifiers
     //
     // Epic's grammar scopes the literal words in KEYWORDS below and nothing
-    // in BLOCK_MACROS or BUILTIN_TYPES. Those are words the compiler reserves
-    // (ReservedSymbols.inl), added for readability the way the specifiers
-    // are. Only words reserved at a shipped version belong: profile, await,
-    // upon and dictate are still legal identifiers and must stay out.
+    // in BLOCK_MACROS or BUILTIN_TYPES. Those are added for readability the
+    // way the specifiers are. Most are reserved by the compiler
+    // (ReservedSymbols.inl); the others are words that the Book of Verse or
+    // Epic's digests use as language words, unreleased await and upon
+    // included. A word that neither uses, such as dictate, stays out.
     //
     // `|0` zeroes a word's auto-detection relevance. Every word that is a
     // keyword, builtin or everyday name in other languages carries it, or a
     // plain C or JS snippet fed to highlightAuto scores as Verse.
-    var BLOCK_MACROS = 'if for loop|0 block|0 case|0 defer|0 spawn|0 race|0 sync|0 rush branch let|0 batch|0 first|0 assert|0';
-    var BUILTIN_TYPES = 'int|0 float|0 string|0 void|0 char|0 logic any|0 comparable tuple|0 rational array|0 map|0 option';
+    var BLOCK_MACROS = 'if for loop|0 block|0 case|0 defer|0 spawn|0 race|0 sync|0 rush branch let|0 batch|0 first|0 assert|0 profile|0 await|0 upon|0 external|0';
+    var BUILTIN_TYPES = 'int|0 float|0 string|0 void|0 char|0 char32|0 logic any|0 comparable tuple|0 rational array|0 map|0 weak_map option generator|0 ' +
+        'type|0 subtype|0 castable_subtype concrete_subtype castable_concrete_subtype';
     var KEYWORDS = {
         keyword: 'return yield break continue',
         built_in: 'with do until catch then else of at over when where while next ' + BLOCK_MACROS,
         type: 'var set ref alias live in is ' + BUILTIN_TYPES,
         literal: 'true false'
     };
+
+    var LOGICAL_WORDS = 'and|or|not';
 
     // Keeps the identifier rules below off every keyword. Rules with a match
     // are scanned before keywords are applied, so without this `if (X)` is a
@@ -61,7 +65,7 @@ function hljsDefineVerse(hljs) {
             .split(' ')
             .map(function (word) { return word.split('|')[0]; })
             .join('|') +
-        ')\\b)';
+        '|' + LOGICAL_WORDS + ')\\b)';
     var IDENT = "[A-Za-z_]\\w*(?:'[^']*')?";
 
     // --- Block comment: <# ... #> (nestable) -----------------------------
@@ -138,20 +142,26 @@ function hljsDefineVerse(hljs) {
 
     // --- String interpolation: {expr} inside strings ---------------------
     // Official scope: constant.character.escape for { and }
+    // The variants are filled below: their rules contain STRING, which
+    // contains this.
     var INTERPOLATION = {
         scope: 'subst',
-        begin: '\\{',
         end: '\\}',
         keywords: KEYWORDS,
-        contains: []  // filled below to allow recursion
+        variants: []
     };
+
+    // Words in the strings of other languages must not score as Verse.
+    function withoutRelevance(rule) {
+        return Object.assign({}, rule, { relevance: 0 });
+    }
 
     // --- Double-quoted string: "..." -------------------------------------
     var STRING = {
         scope: 'string',
         begin: '"',
         end: '"|$',
-        contains: [ESCAPE, INTERPOLATION],
+        contains: [ESCAPE, INTERPOLATION, withoutRelevance(BLOCK_COMMENT)],
         relevance: 0
     };
 
@@ -167,19 +177,22 @@ function hljsDefineVerse(hljs) {
         relevance: 0
     };
 
-    // --- Numbers: 0x hex, decimal, float, optional unit ------------------
-    // Official: 0x hex, then (?!0o|0u)[0-9]+ with optional .frac, exp, unit
+    // --- Numbers: 0x hex, decimal, float, optional suffix ----------------
+    // Official: 0x hex, then (?!0o|0u)[0-9]+ with optional .frac, exp, unit.
+    // The bit-depth suffix (12.34f64) is the only unit matched here.
     var NUMBER = {
         scope: 'number',
         variants: [
             { match: '\\b0x[0-9A-Fa-f]+\\b' },
-            { match: '\\b[0-9]+(?:\\.[0-9]+)?(?:e[+-]?[0-9]+)?\\b' }
+            { match: '\\b[0-9]+(?:\\.[0-9]+)?(?:e[+-]?[0-9]+)?(?:f(?:16|32|64))?\\b' }
         ],
         relevance: 0
     };
 
     // --- Paths: /Package/Module/Type -------------------------------------
     // Official scope: constant.language.path.verse -> blue via constant.language
+    // A division without spaces (A/B) reads as a path too: a relative path,
+    // as in using { A/B }, looks the same.
     var PATH = {
         scope: 'link',
         match: '/[A-Za-z_][A-Za-z0-9_.@/-]*',
@@ -189,19 +202,21 @@ function hljsDefineVerse(hljs) {
     // --- Function / method call: name( or name<spec> ---------------------
     // Epic's grammar scopes a called name as variable.verse, like any other
     // identifier. The definition color here improves readability.
-    // Matches identifiers before ( or <word (not <# which starts a comment)
+    // Matches identifiers before ( or <word, so not before <# or in X<10
     var FUNCTION_CALL = {
         scope: 'title.function',
-        match: NOT_KEYWORD + IDENT + '(?=\\s*(?:\\(|<(?!#)\\w))',
+        match: NOT_KEYWORD + IDENT + '(?=\\s*(?:\\(|<[A-Za-z_]))',
         relevance: 0
     };
 
     // --- Definition: name : type or name := -----------------------------
     // Approximates DefineIdent1/DefineIdent2 from official grammar.
     // Official scope: entity.name.function.verse (#e5c2ff purple)
+    // The type must start on the same line: a name and a colon at the end of
+    // a line is a macro with an indented block, not a definition.
     var DEFINITION = {
         scope: 'title.function',
-        match: NOT_KEYWORD + IDENT + '(?=\\s*(?::\\s*[A-Za-z_({/\\[]|:=))',
+        match: NOT_KEYWORD + IDENT + '(?=[ \\t]*(?::[ \\t]*[A-Za-z_({/\\[]|:=))',
         relevance: 0
     };
 
@@ -215,15 +230,16 @@ function hljsDefineVerse(hljs) {
     //   Class modifiers:   unique abstract concrete final final_super final_super_base
     //                      castable persistable persistent uht_comparable
     //                      module_scoped_var_weak_map_key
-    //   Enum modifiers:    open
+    //   Enum modifiers:    open closed
     //   Access modifiers:  internal public private protected scoped epic_internal
     //   Inheritance:       override
     //   Effect specifiers: transacts varies computes converges decides no_rollback
     //                      suspends reads writes allocates predicts
     //   Function attrs:    localizes constructor
     //   Interop:           native native_callable
+    // closed is not reserved, so it counts only between < and >.
     var TYPE_SPECIFIER = {
-        match: /\b(class|struct|interface|enum|module|trait|unique|abstract|concrete|final_super_base|final_super|final|castable|persistable|persistent|uht_comparable|module_scoped_var_weak_map_key|open|internal|public|private|protected|scoped|epic_internal|override|transacts|varies|computes|converges|decides|no_rollback|suspends|reads|writes|allocates|predicts|localizes|constructor|native_callable|native)\b/,
+        match: /\b(class|struct|interface|enum|module|trait|unique|abstract|concrete|final_super_base|final_super|final|castable|persistable|persistent|uht_comparable|module_scoped_var_weak_map_key|open|internal|public|private|protected|scoped|epic_internal|override|transacts|varies|computes|converges|decides|no_rollback|suspends|reads|writes|allocates|predicts|localizes|constructor|native_callable|native)\b|(?<=<)closed(?=>)/,
         scope: 'keyword',
         relevance: 5
     };
@@ -247,7 +263,7 @@ function hljsDefineVerse(hljs) {
     // --- Logical operator keywords ---------------------------------------
     // Official scope: keyword.operator.logical.verse (#77AFAF teal)
     var LOGICAL_OPERATOR = {
-        match: /\b(and|or|not)\b/,
+        match: '\\b(?:' + LOGICAL_WORDS + ')\\b',
         scope: 'operator',
         relevance: 0
     };
@@ -261,8 +277,9 @@ function hljsDefineVerse(hljs) {
         relevance: 0
     };
 
-    // Fill interpolation contents (recursive references)
-    INTERPOLATION.contains = [
+    // Shared by the root and string interpolation, which holds real code.
+    // The order is load-bearing: at one position, the first rule wins.
+    var CODE = [
         INDENTED_COMMENT,
         BLOCK_COMMENT,
         LINE_COMMENT,
@@ -270,9 +287,39 @@ function hljsDefineVerse(hljs) {
         CHAR_LITERAL,
         NUMBER,
         PATH,
-        ESCAPE,
+        USING,
+        TYPE_SPECIFIER,
+        FUNCTION_CALL,
+        DEFINITION,
+        LOGICAL_OPERATOR,
         PUNCTUATION,
         OPERATOR
+    ];
+
+    // ESCAPE comes first, so that \" in the braces does not open a string.
+    var INTERPOLATED_CODE = [ESCAPE].concat(CODE.map(withoutRelevance));
+
+    var NESTED_BRACES = {
+        begin: '\\{',
+        end: '\\}',
+        keywords: KEYWORDS,
+        contains: ['self'].concat(INTERPOLATED_CODE),
+        relevance: 0
+    };
+
+    // Text up to the closing brace on the same line, with two levels of
+    // braces inside it.
+    var BALANCED = '[^{}\\n]*';
+    for (var level = 0; level < 2; level++) {
+        BALANCED = '(?:[^{}\\n]|\\{' + BALANCED + '\\})*';
+    }
+
+    // Braces are paired only when the interpolation closes on its line.
+    // Without that check, a stray { in a string would pair every later brace
+    // and colour the rest of the file; the second variant ends at the next }.
+    INTERPOLATION.variants = [
+        { begin: '\\{(?=' + BALANCED + '\\})', contains: [NESTED_BRACES].concat(INTERPOLATED_CODE) },
+        { begin: '\\{', contains: INTERPOLATED_CODE }
     ];
 
     // Base text color set to #b9d6ff (variable/identifier) in CSS,
@@ -283,22 +330,7 @@ function hljsDefineVerse(hljs) {
         aliases: ['verse'],
         case_insensitive: false,
         keywords: KEYWORDS,
-        contains: [
-            INDENTED_COMMENT,
-            BLOCK_COMMENT,
-            LINE_COMMENT,
-            STRING,
-            CHAR_LITERAL,
-            NUMBER,
-            PATH,
-            USING,
-            TYPE_SPECIFIER,
-            FUNCTION_CALL,
-            DEFINITION,
-            LOGICAL_OPERATOR,
-            PUNCTUATION,
-            OPERATOR
-        ]
+        contains: CODE
     };
 }
 
