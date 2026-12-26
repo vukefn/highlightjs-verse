@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 - `profile`, `await`, `upon` and `external` are highlighted as block keywords. `await` and `upon` are not released yet; the Book of Verse documents them. ([#25])
 - Built-in type words `type subtype castable_subtype concrete_subtype castable_concrete_subtype weak_map generator char32` are highlighted as types, also before a parenthesis. ([#25])
 - The specifier `closed`, only as `<closed>`. ([#25])
+- The field accessors `getter`, `setter` and `remover`, only as `<getter(...)>`. ([#33])
 
 ### Changed
 
@@ -83,3 +84,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 [#11]: https://github.com/vukefn/highlightjs-verse/issues/11
 [#25]: https://github.com/vukefn/highlightjs-verse/issues/25
 [#28]: https://github.com/vukefn/highlightjs-verse/issues/28
+[#33]: https://github.com/vukefn/highlightjs-verse/issues/33

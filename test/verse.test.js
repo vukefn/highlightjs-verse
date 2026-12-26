@@ -444,6 +444,14 @@ describe('highlightjs-verse', () => {
         });
     });
 
+    describe('field accessors', () => {
+        test.each(['getter', 'setter', 'remover'])('%s is a specifier only as <%s(...)>', (word) => {
+            expectToken(`var Level<${word}(Accessor)>:int = external{}`, 'keyword', word);
+            expectToken(`${word}(X)`, 'title function_', word);
+            expect(highlight(`set ${word} = Door`)).toContain(`</span> ${word} <span`);
+        });
+    });
+
     describe('operators', () => {
         test('arithmetic operators', () => {
             const html = highlight('a + b');
