@@ -70,13 +70,18 @@ describe('themes', () => {
 
     test('the scoped theme styles nothing outside .language-verse', () => {
         for (const selector of Object.keys(scoped)) {
-            expect(selector).toMatch(/^(pre code)?\.language-verse( |$)/);
+            expect(selector).toMatch(/^(pre code|\.hljs)?\.language-verse( |$)/);
         }
     });
 
     test('the scoped theme clears the effects of the main theme', () => {
         expect(scoped['.language-verse [class^="hljs-"]']).toEqual({ background: 'none', opacity: '1' });
         expect(base.filter).toBe('none');
+    });
+
+    test('the scoped theme keeps its background and function names when the main theme loads last', () => {
+        expect(scoped['.hljs.language-verse']).toEqual(base);
+        expect(scoped['.language-verse .hljs-title.function_']).toEqual(scoped['.language-verse .hljs-title']);
     });
 
     test('the base text color is the same in both themes', () => {

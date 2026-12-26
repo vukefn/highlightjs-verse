@@ -3,6 +3,9 @@
  *
  * The colors of verse-dark.css, applied only to .language-verse blocks.
  * Load it after the theme that styles your other languages.
+ *
+ * The selectors that repeat a class or name a full scope keep the block readable when that theme
+ * loads last.
  */
 
 pre code.language-verse {
@@ -12,7 +15,8 @@ pre code.language-verse {
 }
 
 /* editor.background in Epic's verse-dark theme is black */
-.language-verse {
+.language-verse,
+.hljs.language-verse {
     color: #b9d6ff;
     background: #000000;
     filter: none;
@@ -61,6 +65,7 @@ pre code.language-verse {
     color: #77AFAF;
 }
 
-.language-verse .hljs-title {
+.language-verse .hljs-title,
+.language-verse .hljs-title.function_ {
     color: #e5c2ff;
 }
