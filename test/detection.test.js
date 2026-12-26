@@ -60,6 +60,11 @@ Get-ChildItem $Path | ForEach-Object { Copy-Item $_ }`,
 
 const VERSE = {
     'a using line': 'using { /Fortnite.com/Devices }',
+    'an indented using block': 'using:\n    /Verse.org/Simulation\n    /Fortnite.com/Devices',
+    'a using line with a dot': 'using. /Verse.org/Simulation',
+    'a scoped specifier with an argument': 'X<scoped{A}>:int = 1',
+    'an indented comment': '<#> note\n    more\nX',
+    'an option result': 'Find(X:int):?int =\n    option{X}',
     'a device': `lamp_device := class(creative_device):
     @editable
     Lamp : customizable_light_device = customizable_light_device{}
@@ -86,6 +91,14 @@ describe('auto-detection with the common build', () => {
 
     test.each(Object.entries(VERSE))('finds %s', (name, code) => {
         expect(hljs.highlightAuto(code).language).toBe('verse');
+    });
+
+    // Too short to win against CSS or C++, but they must count.
+    test.each([
+        ['an inline struct with fields', 'point := struct{X:int = 0}'],
+        ['a tuple parameter', 'First(X:tuple(int,int)):int =\n    X(0)']
+    ])('counts %s', (_, code) => {
+        expect(hljs.highlight(code, { language: 'verse' }).relevance).toBeGreaterThan(0);
     });
 
     test.each([

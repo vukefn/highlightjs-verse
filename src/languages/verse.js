@@ -99,7 +99,7 @@ function hljsDefineVerse(hljs) {
         end: /\r?\n/,
         excludeEnd: true,
         contains: [BLOCK_COMMENT],
-        relevance: 1,
+        relevance: 5,
         'on:begin': function (match, response) {
             var lineStart = match.input.lastIndexOf('\n', match.index - 1) + 1;
             response.data.indent = indentOf(match.input, lineStart);
@@ -202,10 +202,11 @@ function hljsDefineVerse(hljs) {
         relevance: 0
     };
 
-    // `: type =` on one line. With a bare name before it, the shape is Verse
-    // only at the start of a line: other languages open with let, val or def.
+    // `type =` on one line, for the text after a colon. With a bare name
+    // before it, the shape is Verse only at the start of a line: other
+    // languages open with let, val or def.
     var LINE_START = '(?<=^[ \\t]*)';
-    var TYPE_AND_VALUE = '[ \\t]*:[ \\t]*(?:\\[[^\\]\\n]*\\])*[A-Za-z_][\\w.]*(?:\\([^()\\n]*\\))?[ \\t]*=(?![=>])';
+    var TYPE_AND_VALUE = '(?:\\[[^\\]\\n]*\\]\\??)*[A-Za-z_][\\w.]*(?:\\([^()\\n]*\\))?[ \\t]*=(?![=>])';
 
     // --- Function / method call: name( or name<spec> ---------------------
     // Official scope: entity.name.function.verse (#e5c2ff purple)
@@ -213,7 +214,7 @@ function hljsDefineVerse(hljs) {
     var FUNCTION_CALL = {
         scope: 'title.function',
         variants: [
-            { match: LINE_START + NOT_KEYWORD + IDENT + '(?=\\([^()\\n]*\\)' + TYPE_AND_VALUE + ')', relevance: 5 },
+            { match: LINE_START + NOT_KEYWORD + IDENT + '(?=\\((?:[^()\\n]|\\([^()\\n]*\\))*\\)[ \\t]*:[ \\t]*\\??' + TYPE_AND_VALUE + ')', relevance: 5 },
             { match: NOT_KEYWORD + IDENT + '(?=\\s*(?:\\(|<[A-Za-z_]))', relevance: 0 }
         ]
     };
@@ -226,8 +227,8 @@ function hljsDefineVerse(hljs) {
     var DEFINITION = {
         scope: 'title.function',
         variants: [
-            { match: LINE_START + NOT_KEYWORD + IDENT + '(?=' + TYPE_AND_VALUE + ')', relevance: 1 },
-            { match: NOT_KEYWORD + IDENT + '(?=[ \\t]*:=[ \\t]*(?:(?:class|enum|module)\\b|(?:struct|interface)[ \\t]*[<(:]))', relevance: 5 },
+            { match: LINE_START + NOT_KEYWORD + IDENT + '(?=[ \\t]*:[ \\t]*' + TYPE_AND_VALUE + ')', relevance: 1 },
+            { match: NOT_KEYWORD + IDENT + '(?=[ \\t]*:=[ \\t]*(?:(?:class|enum|module)\\b|(?:struct|interface)[ \\t]*(?:[<(:]|\\{[ \\t]*\\w+[ \\t]*:)))', relevance: 5 },
             { match: NOT_KEYWORD + IDENT + '(?=[ \\t]*(?::[ \\t]*[A-Za-z_({/\\[]|:=))', relevance: 0 }
         ]
     };
@@ -258,7 +259,7 @@ function hljsDefineVerse(hljs) {
     var TYPE_SPECIFIER = {
         scope: 'keyword',
         variants: [
-            { match: '(?<=(?:\\)|(?<![<>/\\w])\\w+)<)(?:' + SPECIFIERS + '|closed)(?=>)', relevance: 10 },
+            { match: '(?<=(?:\\)|(?<![<>/\\w])\\w+)<)(?:(?:' + SPECIFIERS + ')(?=>|\\{[^{}\\n]*\\}>)|closed(?=>))', relevance: 10 },
             { match: '\\b(?:' + SPECIFIERS + ')\\b|(?<=<)closed(?=>)', relevance: 0 }
         ]
     };
@@ -267,7 +268,7 @@ function hljsDefineVerse(hljs) {
     var USING = {
         scope: 'keyword',
         variants: [
-            { match: /\busing(?=\s*\{\s*\/)/, relevance: 10 },
+            { match: /\busing(?=\s*[{:.]\s*\/[A-Za-z_])/, relevance: 10 },
             { match: /\busing\b/, relevance: 0 }
         ]
     };
