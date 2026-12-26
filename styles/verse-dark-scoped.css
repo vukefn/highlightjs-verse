@@ -1,0 +1,72 @@
+/**
+ * Verse Dark (scoped) theme for highlight.js
+ *
+ * The colors of verse-dark.css, applied only to .language-verse blocks.
+ * Load it after the theme that styles your other languages.
+ *
+ * The selectors that repeat a class or name a full scope keep the block readable when that theme
+ * loads last.
+ */
+
+pre code.language-verse {
+    display: block;
+    overflow-x: auto;
+    padding: 1em;
+}
+
+/* editor.background in Epic's verse-dark theme is black */
+.language-verse,
+.language-verse .hljs,
+.hljs.language-verse {
+    color: #b9d6ff;
+    background: #000000;
+    filter: none;
+}
+
+/* Some highlight.js themes give single tokens a background or fade them */
+.language-verse [class^="hljs-"] {
+    background: none;
+    opacity: 1;
+}
+
+.language-verse .hljs-comment {
+    color: #77B06B;
+}
+
+.language-verse .hljs-string {
+    color: #C09077;
+}
+
+.language-verse .hljs-char.escape_,
+.language-verse .hljs-subst {
+    color: #B89047;
+}
+
+.language-verse .hljs-number {
+    color: #c2ddb4;
+}
+
+.language-verse .hljs-keyword,
+.language-verse .hljs-link,
+.language-verse .hljs-literal {
+    color: #569cd6;
+}
+
+.language-verse .hljs-link {
+    text-decoration: none;
+}
+
+.language-verse .hljs-built_in,
+.language-verse .hljs-type,
+.language-verse .hljs-punctuation {
+    color: #8499b7;
+}
+
+.language-verse .hljs-operator {
+    color: #77AFAF;
+}
+
+.language-verse .hljs-title,
+.language-verse .hljs-title.function_ {
+    color: #e5c2ff;
+}

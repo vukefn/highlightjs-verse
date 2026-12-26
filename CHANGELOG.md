@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Added
 
+- `styles/verse-dark-scoped.css`, a theme that styles only `.language-verse` blocks and has its own dark background. ([#27])
 - `profile`, `await`, `upon` and `external` are highlighted as block keywords. `await` and `upon` are not released yet; the Book of Verse documents them. ([#25])
 - Built-in type words `type subtype castable_subtype concrete_subtype castable_concrete_subtype weak_map generator char32` are highlighted as types, also before a parenthesis. ([#25])
 - The specifier `closed`, only as `<closed>`. ([#25])
@@ -19,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ### Fixed
 
+- Escape sequences such as `\n` get their gold color in `verse-dark.css`. ([#27])
+- The CDN example in the README loads highlight.js from a working URL, uses a dark theme and starts the highlighting. ([#27])
 - `and`, `or` and `not` before a parenthesis are operators, not function names. ([#25])
 - A macro name before a colon at the end of a line is no longer a function name. ([#25])
 - Code in a string interpolation is highlighted the same as code outside a string, and nested braces no longer end the interpolation early. ([#25])
@@ -83,5 +86,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 [#10]: https://github.com/vukefn/highlightjs-verse/issues/10
 [#11]: https://github.com/vukefn/highlightjs-verse/issues/11
 [#25]: https://github.com/vukefn/highlightjs-verse/issues/25
+[#27]: https://github.com/vukefn/highlightjs-verse/issues/27
 [#28]: https://github.com/vukefn/highlightjs-verse/issues/28
 [#33]: https://github.com/vukefn/highlightjs-verse/issues/33
