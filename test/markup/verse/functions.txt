@@ -1,0 +1,97 @@
+Pair:tuple(int,int) = (10, 20)
+Record:tuple(int,string,logic) = (42, "hello", true)
+
+ProcessRational(X:rational):rational = X
+
+# Can pass integers directly
+ProcessRational(5) = 5/1     # 5 is implicitly 5/1 (rational)
+ProcessRational(0) = 0/1     # 0 is implicitly 0/1 (rational)
+
+A :char = 'e'                       # ok
+B :char32 = 'é'                     # ok
+# C :char = 'é'                     # error: type of 'é' is char32
+# D :char32 = 'e'                   # error: type of 'e' is char
+
+FirstInt(X:int, :any) : int = X
+
+# Valid: covariant key and value
+ProcessMap(M:[t]u where t:subtype(comparable), u:type):[t]u = M
+
+scoreboard := class:
+    var Score:int = 0
+
+    BonusFor(Streak:int)<computes>:int = Streak * 100  # No side effects
+    CurrentScore()<reads>:int = Score                  # Can read mutable state
+    AddPoints(Points:int)<transacts>:void = set Score += Points  # Can read, write, allocate
+
+point := class<computes>{ X:int; Y:int }
+
+(P:point).Translate(DX:int, DY:int)<allocates>:point =
+    point{X := P.X + DX, Y := P.Y + DY}
+
+Origin := point{X := 0, Y := 0}
+Delta := (5, 10)
+NewPoint := Origin.Translate(Delta)  # Tuple expands to two arguments
+NewPoint.Y = 10
+
+MakePlayer<constructor>(InName:string, InLevel:int)<transacts> := player:
+    Name := InName
+    Level := InLevel
+    Health := InLevel * 100
+
+Hero := MakePlayer("Aldric", 5)   # call it by name
+Hero.Health = 500
+
+component := class:
+    Cost:int = 1
+timer := class(component):
+    Cost<override>:int = 2
+
+# A parameter can be instantiated and cast to, just like a field
+Replace(Kind:castable_concrete_subtype(component), Old:component)<transacts>:component =
+    if (Kind[Old]):
+        Old          # already the right kind
+    else:
+        Kind{}       # build a fresh one
+
+CastOnly(Kind:castable_subtype(component)):int = 1
+MakeOnly(Kind:concrete_subtype(component)):int = 2
+
+# Valid: it satisfies each of the weaker constraints
+Split(Kind:castable_concrete_subtype(component)):int =
+    CastOnly(Kind) + MakeOnly(Kind)
+
+# ERROR: a castable_subtype is not known to be concrete
+# Forward(Kind:castable_subtype(component)):component = Replace(Kind, component{})
+
+Replace(timer, component{}).Cost = 2
+Replace(component, timer{}).Cost = 2   # a timer is a component, so it is kept
+Split(timer) = 3
+
+Twice(X:int)<closed><computes>:int = X * 2
+
+Twice(X:float)<computes>:float = X * 2.0   # ERROR: Twice is closed
+
+HandleJumpInput()<predicts>:void =
+    # Runs immediately on the client for responsiveness
+    StartJumpAnimation()
+    PlayJumpSound()
+    ApplyJumpVelocity()
+
+queue(t:type) := class:
+    var Contents<private>:[]t = ()
+
+    Push<public>(Arg:t)<transacts>:void =
+        set Contents += array. Arg          # polymorphic +=
+
+    Pop<public>()<transacts><decides>:t =
+        Result := Contents[Contents.Length - 1]
+        set Contents = for (Key->Val:Contents; Key <> Contents.Length - 1). Val
+        Result
+
+Q := queue(int){}
+Q.Push(1)
+Q.Push(2)
+Q.Pop[] = 2
+Q.Pop[] = 1
+not Q.Pop[]   # the queue is empty again

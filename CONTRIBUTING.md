@@ -21,7 +21,7 @@ npm install
 
 1. Fork the repo and create a branch from `main`.
 2. Edit the grammar in `src/languages/verse.js`.
-3. Add or update tests in `test/verse.test.js`.
+3. Add the Verse code to a sample in `test/markup/verse/`, run `node scripts/update-markup.js`, and check the diff of its `.expect.txt` file. For a rule that a sample does not show well, such as an edge case, add a test in `test/verse.test.js`.
 4. Run `npm test` to make sure all tests pass.
 5. Run `npm run build` to regenerate the dist files.
 6. Open a pull request.

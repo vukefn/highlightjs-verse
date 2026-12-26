@@ -1,0 +1,17 @@
+<span class="hljs-title function_">Result</span> <span class="hljs-punctuation">:=</span> BaseValue <span class="hljs-comment">&lt;# original amount #&gt;</span> <span class="hljs-operator">*</span> Multiplier <span class="hljs-comment">&lt;# scaling factor #&gt;</span> <span class="hljs-operator">+</span> Bonus
+
+<span class="hljs-comment">&lt;# The quadratic damage falloff makes damage decrease smoothly with
+   distance, which rewards players for careful positioning. #&gt;</span>
+<span class="hljs-title function_">CalculateFalloffDamage</span>(<span class="hljs-title function_">Distance</span><span class="hljs-punctuation">:</span><span class="hljs-type">float</span><span class="hljs-punctuation">,</span> <span class="hljs-title function_">MaxDamage</span><span class="hljs-punctuation">:</span><span class="hljs-type">float</span>)<span class="hljs-punctuation">:</span><span class="hljs-type">float</span> <span class="hljs-operator">=</span>
+    MaxDamage  <span class="hljs-comment"># Implementation here</span>
+
+<span class="hljs-comment">&lt;# Temporarily disabled for testing
+   OriginalFunction()  <span class="hljs-comment">&lt;# This had a bug #&gt;</span>
+#&gt;</span>
+
+<span class="hljs-comment">&lt;#&gt;
+    This entire block is a comment because it is indented.
+    It provides a clean way to write longer documentation
+    without cluttering each line with comment markers.</span>
+
+<span class="hljs-title function_">DoSomething</span>()  <span class="hljs-comment"># Not part of the comment.</span>

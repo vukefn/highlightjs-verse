@@ -1,0 +1,51 @@
+<span class="hljs-title function_">StartLevel</span>()<span class="hljs-operator">&lt;</span><span class="hljs-keyword">suspends</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span>
+    <span class="hljs-comment"># Run both and wait for the slower one to finish</span>
+    <span class="hljs-built_in">sync</span><span class="hljs-punctuation">:</span>
+        <span class="hljs-title function_">LoadTerrain</span>()
+        <span class="hljs-title function_">LoadTextures</span>()
+
+    <span class="hljs-comment"># Run both and keep whichever finishes first</span>
+    <span class="hljs-built_in">race</span><span class="hljs-punctuation">:</span>
+        <span class="hljs-title function_">ReadFromCache</span>()
+        <span class="hljs-title function_">FetchFromServer</span>()
+
+<span class="hljs-title function_">Trail</span> <span class="hljs-punctuation">:=</span> cell{}
+<span class="hljs-title function_">Gate</span> <span class="hljs-punctuation">:=</span> <span class="hljs-title function_">event</span>(<span class="hljs-type">int</span>){}
+
+<span class="hljs-title function_">FirstOneWins</span>()<span class="hljs-operator">&lt;</span><span class="hljs-keyword">suspends</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span>
+    <span class="hljs-title function_">Winner</span> <span class="hljs-punctuation">:=</span> <span class="hljs-built_in">rush</span><span class="hljs-punctuation">:</span>              <span class="hljs-comment"># Swap in `race` and the +100 never happens</span>
+        <span class="hljs-built_in">block</span><span class="hljs-punctuation">:</span>
+            Gate.<span class="hljs-title function_">Await</span>()         <span class="hljs-comment"># Parked: cannot win</span>
+            <span class="hljs-type">set</span> Trail.Trace <span class="hljs-operator">+=</span> <span class="hljs-number">100</span>
+            <span class="hljs-number">1</span>
+        <span class="hljs-built_in">block</span><span class="hljs-punctuation">:</span>
+            <span class="hljs-title function_">Sleep</span>(<span class="hljs-number">0.0</span>)           <span class="hljs-comment"># Wins at once</span>
+            <span class="hljs-number">2</span>
+    Gate.<span class="hljs-title function_">Signal</span>(<span class="hljs-number">0</span>)               <span class="hljs-comment"># Wake the losing arm, if it is still alive</span>
+    <span class="hljs-title function_">Sleep</span>(<span class="hljs-number">0.0</span>)
+    Winner
+
+<span class="hljs-title function_">AnnounceFirst</span>(<span class="hljs-title function_">Scores</span><span class="hljs-punctuation">:</span>[]<span class="hljs-type">int</span>)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">suspends</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span>
+    <span class="hljs-built_in">branch</span><span class="hljs-punctuation">:</span>
+        <span class="hljs-comment"># Top := Scores[0] on its own line here is an error: no failure context</span>
+        <span class="hljs-built_in">if</span> (<span class="hljs-title function_">Top</span> <span class="hljs-punctuation">:=</span> Scores[<span class="hljs-number">0</span>])<span class="hljs-punctuation">:</span>
+            <span class="hljs-title function_">Announce</span>(Top)
+
+<span class="hljs-title function_">f</span>(<span class="hljs-title function_">x</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span>)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">suspends</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span>
+    <span class="hljs-title function_">Sleep</span>(<span class="hljs-number">1.0</span>)
+
+<span class="hljs-title function_">f</span>(<span class="hljs-title function_">x</span><span class="hljs-punctuation">:</span><span class="hljs-type">float</span>)<span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span>
+    <span class="hljs-title function_">Print</span>(<span class="hljs-string">&quot;Non-suspending&quot;</span>)
+
+<span class="hljs-comment"># Call non-suspending directly</span>
+<span class="hljs-title function_">f</span>(<span class="hljs-number">1.0</span>)
+
+<span class="hljs-comment"># Call suspending with spawn</span>
+<span class="hljs-built_in">spawn</span>{<span class="hljs-title function_">f</span>(<span class="hljs-number">1</span>)}
+
+<span class="hljs-title function_">gauge</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-type">var</span> <span class="hljs-title function_">Level</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>
+
+<span class="hljs-title function_">DoubleWhenFull</span>(<span class="hljs-title function_">Source</span><span class="hljs-punctuation">:</span>gauge<span class="hljs-punctuation">,</span> <span class="hljs-title function_">Target</span><span class="hljs-punctuation">:</span>gauge)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">suspends</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span>
+    <span class="hljs-built_in">await</span>{Source.Level <span class="hljs-operator">&gt;</span> <span class="hljs-number">10</span>}   <span class="hljs-comment"># suspends until the guard succeeds</span>
+    <span class="hljs-type">set</span> Target.Level <span class="hljs-operator">=</span> Source.Level <span class="hljs-operator">*</span> <span class="hljs-number">2</span>

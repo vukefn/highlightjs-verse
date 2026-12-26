@@ -1,0 +1,131 @@
+<span class="hljs-title function_">game_state</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-title function_">Score</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">public</span><span class="hljs-operator">&gt;</span> <span class="hljs-punctuation">:</span> <span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>                    <span class="hljs-comment"># Anyone can read</span>
+    <span class="hljs-type">var</span> <span class="hljs-title function_">Lives</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">private</span><span class="hljs-operator">&gt;</span> <span class="hljs-punctuation">:</span> <span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">3</span>               <span class="hljs-comment"># Only this class can access</span>
+    <span class="hljs-type">var</span> <span class="hljs-title function_">Shield</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">protected</span><span class="hljs-operator">&gt;</span> <span class="hljs-punctuation">:</span> <span class="hljs-type">float</span> <span class="hljs-operator">=</span> <span class="hljs-number">100.0</span>      <span class="hljs-comment"># This class and subclasses</span>
+    <span class="hljs-title function_">DebugInfo</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">internal</span><span class="hljs-operator">&gt;</span> <span class="hljs-punctuation">:</span> <span class="hljs-type">string</span> <span class="hljs-operator">=</span> <span class="hljs-string">&quot;&quot;</span>          <span class="hljs-comment"># Same module only</span>
+
+    <span class="hljs-comment"># Public method - anyone can call</span>
+    <span class="hljs-title function_">GetLives</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">public</span><span class="hljs-operator">&gt;</span>() <span class="hljs-punctuation">:</span> <span class="hljs-type">int</span> <span class="hljs-operator">=</span> Lives
+
+    <span class="hljs-comment"># Protected method - subclasses can override</span>
+    <span class="hljs-title function_">OnLifeLost</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">protected</span><span class="hljs-operator">&gt;</span>() <span class="hljs-punctuation">:</span> <span class="hljs-type">void</span> <span class="hljs-operator">=</span> {}
+
+    <span class="hljs-comment"># Private helper - only this class</span>
+    <span class="hljs-title function_">ValidateState</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">private</span><span class="hljs-operator">&gt;</span>() <span class="hljs-punctuation">:</span> <span class="hljs-type">void</span> <span class="hljs-operator">=</span> {}
+
+<span class="hljs-title function_">entity</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span>{}
+
+<span class="hljs-title function_">component</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">abstract</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">unique</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">castable</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">final_super_base</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-title function_">Parent</span><span class="hljs-punctuation">:</span>entity
+
+<span class="hljs-title function_">physics_component</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">final_super</span><span class="hljs-operator">&gt;</span>(component)<span class="hljs-punctuation">:</span>
+    <span class="hljs-title function_">Mass</span><span class="hljs-punctuation">:</span><span class="hljs-type">float</span> <span class="hljs-operator">=</span> <span class="hljs-number">1.0</span>
+
+<span class="hljs-comment"># Valid: further subclassing is allowed</span>
+<span class="hljs-title function_">gravity_component</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span>(physics_component)<span class="hljs-punctuation">:</span>
+    <span class="hljs-title function_">GravityScale</span><span class="hljs-punctuation">:</span><span class="hljs-type">float</span> <span class="hljs-operator">=</span> <span class="hljs-number">1.0</span>
+
+<span class="hljs-title function_">character</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span>(damageable<span class="hljs-punctuation">,</span> healable)<span class="hljs-punctuation">:</span>
+    <span class="hljs-type">var</span> <span class="hljs-title function_">Health</span> <span class="hljs-punctuation">:</span> <span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">100</span>
+
+    <span class="hljs-title function_">TakeDamage</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">override</span><span class="hljs-operator">&gt;</span>(<span class="hljs-title function_">Amount</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span>)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">transacts</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span>
+        <span class="hljs-type">set</span> Health <span class="hljs-operator">=</span> <span class="hljs-title function_">Max</span>(<span class="hljs-number">0</span><span class="hljs-punctuation">,</span> Health <span class="hljs-operator">-</span> Amount)
+
+    <span class="hljs-comment"># MaxHealth and IsAlive are inherited unchanged</span>
+    <span class="hljs-title function_">GetHealth</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">override</span><span class="hljs-operator">&gt;</span>()<span class="hljs-operator">&lt;</span><span class="hljs-keyword">reads</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> Health
+
+    <span class="hljs-title function_">Heal</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">override</span><span class="hljs-operator">&gt;</span>(<span class="hljs-title function_">Amount</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span>)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">transacts</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span>
+        <span class="hljs-type">set</span> Health <span class="hljs-operator">=</span> <span class="hljs-title function_">Min</span>(MaxHealth<span class="hljs-punctuation">,</span> Health <span class="hljs-operator">+</span> Amount)
+
+<span class="hljs-title function_">Hero</span> <span class="hljs-punctuation">:=</span> character{}
+Hero.<span class="hljs-title function_">TakeDamage</span>(<span class="hljs-number">30</span>)
+Hero.<span class="hljs-title function_">GetHealth</span>() <span class="hljs-operator">=</span> <span class="hljs-number">70</span>
+Hero.<span class="hljs-title function_">IsAlive</span>() <span class="hljs-operator">=</span> <span class="hljs-literal">true</span>
+Hero.<span class="hljs-title function_">Heal</span>(<span class="hljs-number">100</span>)
+Hero.<span class="hljs-title function_">GetHealth</span>() <span class="hljs-operator">=</span> <span class="hljs-number">100</span>
+
+<span class="hljs-title function_">subscribable_property</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">interface</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-comment"># External field with accessor methods</span>
+    <span class="hljs-type">var</span> <span class="hljs-title function_">Value</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">getter</span>(GetValue)<span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">setter</span>(SetValue)<span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-built_in">external</span>{}
+
+    <span class="hljs-comment"># Internal storage</span>
+    <span class="hljs-type">var</span> <span class="hljs-title function_">Storage</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">100</span>
+
+    <span class="hljs-comment"># Getter adds computation</span>
+    <span class="hljs-title function_">GetValue</span>(<span class="hljs-punctuation">:</span>accessor)<span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> Storage <span class="hljs-operator">+</span> <span class="hljs-number">10</span>
+
+    <span class="hljs-comment"># Setter adds validation</span>
+    <span class="hljs-title function_">SetValue</span>(<span class="hljs-punctuation">:</span>accessor<span class="hljs-punctuation">,</span> <span class="hljs-title function_">NewValue</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span>)<span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span>
+        <span class="hljs-built_in">if</span> (NewValue <span class="hljs-operator">&gt;=</span> <span class="hljs-number">0</span>)<span class="hljs-punctuation">:</span>
+            <span class="hljs-type">set</span> Storage <span class="hljs-operator">=</span> NewValue
+
+<span class="hljs-title function_">tracked_value</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span>(subscribable_property){}
+
+<span class="hljs-title function_">Object</span> <span class="hljs-punctuation">:=</span> tracked_value{}
+
+<span class="hljs-comment"># Uses the getter: Storage + 10</span>
+Object.Value <span class="hljs-operator">=</span> <span class="hljs-number">110</span>
+
+<span class="hljs-comment"># Uses the setter, which validates and writes Storage</span>
+<span class="hljs-type">set</span> Object.Value <span class="hljs-operator">=</span> <span class="hljs-number">150</span>
+Object.Value <span class="hljs-operator">=</span> <span class="hljs-number">160</span>
+
+<span class="hljs-title function_">inventory</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-type">var</span> <span class="hljs-title function_">Items</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">public</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">getter</span>(GetItems)<span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">setter</span>(SetItems)<span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">remover</span>(RemoveItem)<span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span>[<span class="hljs-type">int</span>]<span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-built_in">external</span>{}
+
+    <span class="hljs-type">var</span> <span class="hljs-title function_">Store</span><span class="hljs-punctuation">:</span>[<span class="hljs-type">int</span>]<span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-type">map</span>{}
+
+    <span class="hljs-comment"># The whole map, and one entry of it</span>
+    <span class="hljs-title function_">GetItems</span>(<span class="hljs-punctuation">:</span>accessor)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">transacts</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span>[<span class="hljs-type">int</span>]<span class="hljs-type">int</span> <span class="hljs-operator">=</span> Store
+    <span class="hljs-title function_">GetItems</span>(<span class="hljs-punctuation">:</span>accessor<span class="hljs-punctuation">,</span> <span class="hljs-title function_">Slot</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span>)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">transacts</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">decides</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> Store[Slot]
+
+    <span class="hljs-title function_">SetItems</span>(<span class="hljs-punctuation">:</span>accessor<span class="hljs-punctuation">,</span> <span class="hljs-title function_">NewItems</span><span class="hljs-punctuation">:</span>[<span class="hljs-type">int</span>]<span class="hljs-type">int</span>)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">transacts</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span> <span class="hljs-type">set</span> Store <span class="hljs-operator">=</span> NewItems
+    <span class="hljs-title function_">SetItems</span>(<span class="hljs-punctuation">:</span>accessor<span class="hljs-punctuation">,</span> <span class="hljs-title function_">Slot</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span><span class="hljs-punctuation">,</span> <span class="hljs-title function_">Count</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span>)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">transacts</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span>
+        <span class="hljs-built_in">if</span> (<span class="hljs-type">set</span> Store[Slot] <span class="hljs-operator">=</span> Count) {}
+
+    <span class="hljs-comment"># Called when an entry is removed through Items</span>
+    <span class="hljs-title function_">RemoveItem</span>(<span class="hljs-punctuation">:</span>accessor<span class="hljs-punctuation">,</span> <span class="hljs-title function_">Slot</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span>)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">transacts</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span>
+        <span class="hljs-type">set</span> Store[Slot] <span class="hljs-punctuation">:</span> <span class="hljs-literal">false</span>
+
+<span class="hljs-title function_">Bag</span> <span class="hljs-punctuation">:=</span> inventory{}
+<span class="hljs-type">set</span> Bag.Items[<span class="hljs-number">3</span>] <span class="hljs-operator">=</span> <span class="hljs-number">4</span>
+Bag.Items[<span class="hljs-number">3</span>] <span class="hljs-operator">=</span> <span class="hljs-number">4</span>
+
+<span class="hljs-type">set</span> Bag.Items[<span class="hljs-number">3</span>] <span class="hljs-punctuation">:</span> <span class="hljs-literal">false</span>
+<span class="hljs-operator">not</span> Bag.Items[<span class="hljs-number">3</span>]
+Bag.Store.Length <span class="hljs-operator">=</span> <span class="hljs-number">0</span>
+
+<span class="hljs-title function_">component</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">abstract</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">castable</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-title function_">Owner</span><span class="hljs-punctuation">:</span>entity <span class="hljs-operator">=</span> entity{}
+
+<span class="hljs-title function_">physics_component</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">castable</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">concrete</span><span class="hljs-operator">&gt;</span>(component)<span class="hljs-punctuation">:</span>
+    <span class="hljs-title function_">Velocity</span><span class="hljs-punctuation">:</span><span class="hljs-type">float</span> <span class="hljs-operator">=</span> <span class="hljs-number">0.0</span>
+
+<span class="hljs-title function_">factory</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-comment"># Must be both castable (for type queries) and concrete (to instantiate)</span>
+    <span class="hljs-title function_">CompType</span><span class="hljs-punctuation">:</span><span class="hljs-type">castable_concrete_subtype</span>(component)
+
+    <span class="hljs-title function_">CreateAndCast</span>()<span class="hljs-punctuation">:</span>component <span class="hljs-operator">=</span>
+        <span class="hljs-comment"># Can instantiate because CompType is concrete</span>
+        <span class="hljs-title function_">Instance</span> <span class="hljs-punctuation">:=</span> CompType{}
+        <span class="hljs-comment"># Can cast because CompType is castable</span>
+        <span class="hljs-built_in">if</span> (<span class="hljs-title function_">Specific</span> <span class="hljs-punctuation">:=</span> CompType[Instance])<span class="hljs-punctuation">:</span>
+            Specific
+        <span class="hljs-built_in">else</span><span class="hljs-punctuation">:</span>
+            Instance
+
+<span class="hljs-title function_">Made</span> <span class="hljs-punctuation">:=</span> factory{<span class="hljs-title function_">CompType</span> <span class="hljs-punctuation">:=</span> physics_component}.<span class="hljs-title function_">CreateAndCast</span>()
+physics_component[Made].Velocity <span class="hljs-operator">=</span> <span class="hljs-number">0.0</span>
+
+<span class="hljs-comment"># closed enum - cannot add values after publication</span>
+<span class="hljs-title function_">direction</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">enum</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">closed</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span>  <span class="hljs-comment"># &lt;closed&gt; is the default</span>
+    North
+    East
+    South
+    West
+
+<span class="hljs-comment"># open enum - can add new values after publication</span>
+<span class="hljs-title function_">weapon_type</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">enum</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">open</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span>
+    Sword
+    Bow
+    <span class="hljs-comment"># Staff, Wand, Dagger, etc. can be added in updates</span>

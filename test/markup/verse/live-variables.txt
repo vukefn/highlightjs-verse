@@ -1,0 +1,84 @@
+var MaxHealth:int = 100
+var Damage:int = 0
+var live Health:int = MaxHealth - Damage
+
+# Reactive constructs for event handling
+when(Health < 25):
+    Log("Low health warning!")
+
+# Health recomputes whenever a variable it reads changes
+set Damage = 20
+Health = 80
+set MaxHealth = 150
+Health = 130
+
+# Live variable declaration
+var live X:int = Exp
+
+# Live assignment to existing variable
+var X:int = 0
+# ... later ...
+set live X = Exp
+
+# Immutable live variable
+live Y:int = Exp
+
+# Variable with a function type (with <reads> effect)
+var X: F = Exp            # Initial value computed normally
+var live X: F = Exp       # Initial value tracked for dependencies
+
+# Immutable variable with a function type
+X: F = Exp                # Initial value computed normally (F may not have <reads>)
+live X: F = Exp           # Initial value tracked for dependencies
+
+# Input-output variable pairs
+var In->Out: F = Exp      # Initial value computed normally
+var live In->Out: F = Exp # Initial value tracked for dependencies
+
+In->Out: F = Exp          # Initial value computed normally
+live In->Out: F = Exp     # Initial value tracked for dependencies
+
+var X:int = 0
+var Y:int = 0
+set live X = if (Y = 0) then { return } else 1       # ERROR
+
+var live Z:int = if (Y = 0) then { return } else 1   # ERROR
+
+var Health:int = 100
+var IsDead:logic = false
+
+upon(Health <= 0):
+    set IsDead = true
+
+set Health = 50
+IsDead = false  # the guard still fails
+
+set Health = 0
+IsDead = true   # the body ran
+
+set IsDead = false
+set Health = -10
+IsDead = false  # the upon is spent; it fires only once
+
+var X:int = 0
+var Y:int = 0
+var Notices:int = 0
+var NoticesInBatch:int = 0
+
+when(X > 1 and Y < 10):
+    set Notices += 100  # never fires: at the end of the batch Y is 10
+
+when(X > 1):
+    set Notices += 1
+
+Notices = 0             # both guards fail at registration
+
+batch:
+    set X = 2           # X > 1 and Y < 10 holds here, but nobody is told
+    set Y = 10
+    set X += 5
+    set NoticesInBatch = Notices
+
+X = 7
+NoticesInBatch = 0      # nothing was notified inside the batch
+Notices = 1             # only the second guard holds in the final state

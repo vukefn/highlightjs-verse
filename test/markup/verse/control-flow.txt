@@ -1,0 +1,63 @@
+for (Index -> Item : Collection) {
+    Print("Item at {Index} is {Item}")
+}
+
+loop {
+    Value := GetNext()
+    if (Done[Value]) then break
+    Process(Value)
+}
+
+var Count:int = 0
+
+Result := loop:          # Result has type 'true'
+    set Count += 1
+    if (Count >= 3):
+        break
+Count = 3
+
+# Block form with do:
+FirstMatch := first:
+    X : Collection
+    Predicate[X]
+do:
+    Process(X)
+FirstMatch = 20
+
+# Braces form
+first(X : Collection; Predicate[X]){ Process(X) } = 20
+
+# Dot form for single expressions
+first(X : Collection; Predicate[X]). Process(X) = 20
+
+ProcessFile(FileName:string)<transacts><decides>:void =
+    File := OpenFile(FileName)?
+    defer:
+        CloseFile(File)  # Runs on success or early exit
+
+    Contents := ReadFile(File)?
+    ProcessContents[Contents]
+    SaveResults[]
+
+ProcessFile["save.dat"]
+
+OptimizedCalculation():float =
+    profile("Complex Math"):
+        var Result:float = 0.0
+        for (I := 1..1000000):
+            set Result += Sin(I*1.0) * Cos(I*1.0)
+        Result
+
+rect := class:
+    Width:int
+    Height:int
+    Area:int
+
+Square := rect:
+    let:
+        S:int = 4    # computed once, used by three initializers
+    Width := S
+    Height := S
+    Area := S * S
+
+Square.Area = 16

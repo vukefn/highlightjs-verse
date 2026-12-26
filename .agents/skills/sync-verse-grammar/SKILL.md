@@ -61,9 +61,10 @@ Edit [verse-dark.css](../../../styles/verse-dark.css) only when a color changed 
 
 ### 4. Test and build
 
-Add a case to [verse.test.js](../../../test/verse.test.js) for each new word or token, then:
+Add code with each new word or token to a sample in [test/markup/verse/](../../../test/markup/verse/). Use code from the Book of Verse, but not from its `Tests/` folder or an Epic digest. When there is none, add a case to [verse.test.js](../../../test/verse.test.js). Then run the commands below, and check the diff of the `.expect.txt` files: the script records a wrong scope too.
 
 ```bash
+node scripts/update-markup.js
 npm test
 npm run build
 ```

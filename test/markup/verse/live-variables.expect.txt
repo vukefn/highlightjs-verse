@@ -1,0 +1,84 @@
+<span class="hljs-type">var</span> <span class="hljs-title function_">MaxHealth</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">100</span>
+<span class="hljs-type">var</span> <span class="hljs-title function_">Damage</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>
+<span class="hljs-type">var</span> <span class="hljs-type">live</span> <span class="hljs-title function_">Health</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> MaxHealth <span class="hljs-operator">-</span> Damage
+
+<span class="hljs-comment"># Reactive constructs for event handling</span>
+<span class="hljs-built_in">when</span>(Health <span class="hljs-operator">&lt;</span> <span class="hljs-number">25</span>)<span class="hljs-punctuation">:</span>
+    <span class="hljs-title function_">Log</span>(<span class="hljs-string">&quot;Low health warning!&quot;</span>)
+
+<span class="hljs-comment"># Health recomputes whenever a variable it reads changes</span>
+<span class="hljs-type">set</span> Damage <span class="hljs-operator">=</span> <span class="hljs-number">20</span>
+Health <span class="hljs-operator">=</span> <span class="hljs-number">80</span>
+<span class="hljs-type">set</span> MaxHealth <span class="hljs-operator">=</span> <span class="hljs-number">150</span>
+Health <span class="hljs-operator">=</span> <span class="hljs-number">130</span>
+
+<span class="hljs-comment"># Live variable declaration</span>
+<span class="hljs-type">var</span> <span class="hljs-type">live</span> <span class="hljs-title function_">X</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> Exp
+
+<span class="hljs-comment"># Live assignment to existing variable</span>
+<span class="hljs-type">var</span> <span class="hljs-title function_">X</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>
+<span class="hljs-comment"># ... later ...</span>
+<span class="hljs-type">set</span> <span class="hljs-type">live</span> X <span class="hljs-operator">=</span> Exp
+
+<span class="hljs-comment"># Immutable live variable</span>
+<span class="hljs-type">live</span> <span class="hljs-title function_">Y</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> Exp
+
+<span class="hljs-comment"># Variable with a function type (with &lt;reads&gt; effect)</span>
+<span class="hljs-type">var</span> <span class="hljs-title function_">X</span><span class="hljs-punctuation">:</span> F <span class="hljs-operator">=</span> Exp            <span class="hljs-comment"># Initial value computed normally</span>
+<span class="hljs-type">var</span> <span class="hljs-type">live</span> <span class="hljs-title function_">X</span><span class="hljs-punctuation">:</span> F <span class="hljs-operator">=</span> Exp       <span class="hljs-comment"># Initial value tracked for dependencies</span>
+
+<span class="hljs-comment"># Immutable variable with a function type</span>
+<span class="hljs-title function_">X</span><span class="hljs-punctuation">:</span> F <span class="hljs-operator">=</span> Exp                <span class="hljs-comment"># Initial value computed normally (F may not have &lt;reads&gt;)</span>
+<span class="hljs-type">live</span> <span class="hljs-title function_">X</span><span class="hljs-punctuation">:</span> F <span class="hljs-operator">=</span> Exp           <span class="hljs-comment"># Initial value tracked for dependencies</span>
+
+<span class="hljs-comment"># Input-output variable pairs</span>
+<span class="hljs-type">var</span> In<span class="hljs-operator">-&gt;</span><span class="hljs-title function_">Out</span><span class="hljs-punctuation">:</span> F <span class="hljs-operator">=</span> Exp      <span class="hljs-comment"># Initial value computed normally</span>
+<span class="hljs-type">var</span> <span class="hljs-type">live</span> In<span class="hljs-operator">-&gt;</span><span class="hljs-title function_">Out</span><span class="hljs-punctuation">:</span> F <span class="hljs-operator">=</span> Exp <span class="hljs-comment"># Initial value tracked for dependencies</span>
+
+In<span class="hljs-operator">-&gt;</span><span class="hljs-title function_">Out</span><span class="hljs-punctuation">:</span> F <span class="hljs-operator">=</span> Exp          <span class="hljs-comment"># Initial value computed normally</span>
+<span class="hljs-type">live</span> In<span class="hljs-operator">-&gt;</span><span class="hljs-title function_">Out</span><span class="hljs-punctuation">:</span> F <span class="hljs-operator">=</span> Exp     <span class="hljs-comment"># Initial value tracked for dependencies</span>
+
+<span class="hljs-type">var</span> <span class="hljs-title function_">X</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>
+<span class="hljs-type">var</span> <span class="hljs-title function_">Y</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>
+<span class="hljs-type">set</span> <span class="hljs-type">live</span> X <span class="hljs-operator">=</span> <span class="hljs-built_in">if</span> (Y <span class="hljs-operator">=</span> <span class="hljs-number">0</span>) <span class="hljs-built_in">then</span> { <span class="hljs-keyword">return</span> } <span class="hljs-built_in">else</span> <span class="hljs-number">1</span>       <span class="hljs-comment"># ERROR</span>
+
+<span class="hljs-type">var</span> <span class="hljs-type">live</span> <span class="hljs-title function_">Z</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-built_in">if</span> (Y <span class="hljs-operator">=</span> <span class="hljs-number">0</span>) <span class="hljs-built_in">then</span> { <span class="hljs-keyword">return</span> } <span class="hljs-built_in">else</span> <span class="hljs-number">1</span>   <span class="hljs-comment"># ERROR</span>
+
+<span class="hljs-type">var</span> <span class="hljs-title function_">Health</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">100</span>
+<span class="hljs-type">var</span> <span class="hljs-title function_">IsDead</span><span class="hljs-punctuation">:</span><span class="hljs-type">logic</span> <span class="hljs-operator">=</span> <span class="hljs-literal">false</span>
+
+<span class="hljs-built_in">upon</span>(Health <span class="hljs-operator">&lt;=</span> <span class="hljs-number">0</span>)<span class="hljs-punctuation">:</span>
+    <span class="hljs-type">set</span> IsDead <span class="hljs-operator">=</span> <span class="hljs-literal">true</span>
+
+<span class="hljs-type">set</span> Health <span class="hljs-operator">=</span> <span class="hljs-number">50</span>
+IsDead <span class="hljs-operator">=</span> <span class="hljs-literal">false</span>  <span class="hljs-comment"># the guard still fails</span>
+
+<span class="hljs-type">set</span> Health <span class="hljs-operator">=</span> <span class="hljs-number">0</span>
+IsDead <span class="hljs-operator">=</span> <span class="hljs-literal">true</span>   <span class="hljs-comment"># the body ran</span>
+
+<span class="hljs-type">set</span> IsDead <span class="hljs-operator">=</span> <span class="hljs-literal">false</span>
+<span class="hljs-type">set</span> Health <span class="hljs-operator">=</span> <span class="hljs-operator">-</span><span class="hljs-number">10</span>
+IsDead <span class="hljs-operator">=</span> <span class="hljs-literal">false</span>  <span class="hljs-comment"># the upon is spent; it fires only once</span>
+
+<span class="hljs-type">var</span> <span class="hljs-title function_">X</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>
+<span class="hljs-type">var</span> <span class="hljs-title function_">Y</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>
+<span class="hljs-type">var</span> <span class="hljs-title function_">Notices</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>
+<span class="hljs-type">var</span> <span class="hljs-title function_">NoticesInBatch</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>
+
+<span class="hljs-built_in">when</span>(X <span class="hljs-operator">&gt;</span> <span class="hljs-number">1</span> <span class="hljs-operator">and</span> Y <span class="hljs-operator">&lt;</span> <span class="hljs-number">10</span>)<span class="hljs-punctuation">:</span>
+    <span class="hljs-type">set</span> Notices <span class="hljs-operator">+=</span> <span class="hljs-number">100</span>  <span class="hljs-comment"># never fires: at the end of the batch Y is 10</span>
+
+<span class="hljs-built_in">when</span>(X <span class="hljs-operator">&gt;</span> <span class="hljs-number">1</span>)<span class="hljs-punctuation">:</span>
+    <span class="hljs-type">set</span> Notices <span class="hljs-operator">+=</span> <span class="hljs-number">1</span>
+
+Notices <span class="hljs-operator">=</span> <span class="hljs-number">0</span>             <span class="hljs-comment"># both guards fail at registration</span>
+
+<span class="hljs-built_in">batch</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-type">set</span> X <span class="hljs-operator">=</span> <span class="hljs-number">2</span>           <span class="hljs-comment"># X &gt; 1 and Y &lt; 10 holds here, but nobody is told</span>
+    <span class="hljs-type">set</span> Y <span class="hljs-operator">=</span> <span class="hljs-number">10</span>
+    <span class="hljs-type">set</span> X <span class="hljs-operator">+=</span> <span class="hljs-number">5</span>
+    <span class="hljs-type">set</span> NoticesInBatch <span class="hljs-operator">=</span> Notices
+
+X <span class="hljs-operator">=</span> <span class="hljs-number">7</span>
+NoticesInBatch <span class="hljs-operator">=</span> <span class="hljs-number">0</span>      <span class="hljs-comment"># nothing was notified inside the batch</span>
+Notices <span class="hljs-operator">=</span> <span class="hljs-number">1</span>             <span class="hljs-comment"># only the second guard holds in the final state</span>

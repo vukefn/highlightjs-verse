@@ -1,0 +1,41 @@
+Count := 42                          # Decimal
+Negative := -17
+Large := 9223372036854775807         # Maximum 64-bit signed integer literal
+Byte := 0xFF                         # Hexadecimal
+Byte = 255
+LowercaseHex := 0xabcdef             # Either case of hex digit works
+LowercaseHex = 0xABCDEF
+
+Pi := 3.14159
+Explicit := 12.34f64    # Explicit bit-depth suffix
+Large := 1.0e10         # 10,000,000,000 (sign optional)
+Small := 1.0e-5         # 0.00001
+WithSign := 2.5e+3      # 2,500 (explicit + sign)
+WithSign = 2500.0
+
+LetterA := 'a'          # Printable ASCII character
+Tab := '\t'             # Escape sequence
+LetterA = 0o61          # 0oXX is hexadecimal notation (0x61 = 97 = 'a')
+
+Emoji := '😀'           # Non-ASCII automatically char32
+Accented := 'é'
+Emoji = 0u1f600         # 0uXXXXXX is hexadecimal notation
+
+Greeting := "Hello, World!"
+Empty := ""
+WithEscapes := "Line 1\nLine 2\tTabbed"
+
+Name := "Alice"
+Message := "Hello, {Name}!"
+Message = "Hello, Alice!"
+
+Age := 30
+Info := "Age next year: {Age + 1}"                      # Any expression
+Info = "Age next year: 31"
+
+Formatted := "Distance: {Format(5.5, ?Decimals := 2)}"  # Call with named argument
+
+LongMessage := "This is a multi-line {
+}string that continues across {
+}multiple lines."
+LongMessage = "This is a multi-line string that continues across multiple lines."

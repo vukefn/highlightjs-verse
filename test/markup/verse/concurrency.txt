@@ -1,0 +1,51 @@
+StartLevel()<suspends>:void =
+    # Run both and wait for the slower one to finish
+    sync:
+        LoadTerrain()
+        LoadTextures()
+
+    # Run both and keep whichever finishes first
+    race:
+        ReadFromCache()
+        FetchFromServer()
+
+Trail := cell{}
+Gate := event(int){}
+
+FirstOneWins()<suspends>:int =
+    Winner := rush:              # Swap in `race` and the +100 never happens
+        block:
+            Gate.Await()         # Parked: cannot win
+            set Trail.Trace += 100
+            1
+        block:
+            Sleep(0.0)           # Wins at once
+            2
+    Gate.Signal(0)               # Wake the losing arm, if it is still alive
+    Sleep(0.0)
+    Winner
+
+AnnounceFirst(Scores:[]int)<suspends>:void =
+    branch:
+        # Top := Scores[0] on its own line here is an error: no failure context
+        if (Top := Scores[0]):
+            Announce(Top)
+
+f(x:int)<suspends>:void =
+    Sleep(1.0)
+
+f(x:float):void =
+    Print("Non-suspending")
+
+# Call non-suspending directly
+f(1.0)
+
+# Call suspending with spawn
+spawn{f(1)}
+
+gauge := class:
+    var Level:int = 0
+
+DoubleWhenFull(Source:gauge, Target:gauge)<suspends>:void =
+    await{Source.Level > 10}   # suspends until the guard succeeds
+    set Target.Level = Source.Level * 2

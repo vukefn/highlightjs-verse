@@ -1,0 +1,41 @@
+<span class="hljs-title function_">Count</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">42</span>                          <span class="hljs-comment"># Decimal</span>
+<span class="hljs-title function_">Negative</span> <span class="hljs-punctuation">:=</span> <span class="hljs-operator">-</span><span class="hljs-number">17</span>
+<span class="hljs-title function_">Large</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">9223372036854775807</span>         <span class="hljs-comment"># Maximum 64-bit signed integer literal</span>
+<span class="hljs-title function_">Byte</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">0xFF</span>                         <span class="hljs-comment"># Hexadecimal</span>
+Byte <span class="hljs-operator">=</span> <span class="hljs-number">255</span>
+<span class="hljs-title function_">LowercaseHex</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">0xabcdef</span>             <span class="hljs-comment"># Either case of hex digit works</span>
+LowercaseHex <span class="hljs-operator">=</span> <span class="hljs-number">0xABCDEF</span>
+
+<span class="hljs-title function_">Pi</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">3.14159</span>
+<span class="hljs-title function_">Explicit</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">12.34f64</span>    <span class="hljs-comment"># Explicit bit-depth suffix</span>
+<span class="hljs-title function_">Large</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">1.0e10</span>         <span class="hljs-comment"># 10,000,000,000 (sign optional)</span>
+<span class="hljs-title function_">Small</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">1.0e-5</span>         <span class="hljs-comment"># 0.00001</span>
+<span class="hljs-title function_">WithSign</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">2.5e+3</span>      <span class="hljs-comment"># 2,500 (explicit + sign)</span>
+WithSign <span class="hljs-operator">=</span> <span class="hljs-number">2500.0</span>
+
+<span class="hljs-title function_">LetterA</span> <span class="hljs-punctuation">:=</span> <span class="hljs-string">&#x27;a&#x27;</span>          <span class="hljs-comment"># Printable ASCII character</span>
+<span class="hljs-title function_">Tab</span> <span class="hljs-punctuation">:=</span> <span class="hljs-string">&#x27;\t&#x27;</span>             <span class="hljs-comment"># Escape sequence</span>
+LetterA <span class="hljs-operator">=</span> <span class="hljs-string">0o61</span>          <span class="hljs-comment"># 0oXX is hexadecimal notation (0x61 = 97 = &#x27;a&#x27;)</span>
+
+<span class="hljs-title function_">Emoji</span> <span class="hljs-punctuation">:=</span> &#x27;😀&#x27;           <span class="hljs-comment"># Non-ASCII automatically char32</span>
+<span class="hljs-title function_">Accented</span> <span class="hljs-punctuation">:=</span> <span class="hljs-string">&#x27;é&#x27;</span>
+Emoji <span class="hljs-operator">=</span> <span class="hljs-string">0u1f600</span>         <span class="hljs-comment"># 0uXXXXXX is hexadecimal notation</span>
+
+<span class="hljs-title function_">Greeting</span> <span class="hljs-punctuation">:=</span> <span class="hljs-string">&quot;Hello, World!&quot;</span>
+<span class="hljs-title function_">Empty</span> <span class="hljs-punctuation">:=</span> <span class="hljs-string">&quot;&quot;</span>
+<span class="hljs-title function_">WithEscapes</span> <span class="hljs-punctuation">:=</span> <span class="hljs-string">&quot;Line 1<span class="hljs-char escape_">\n</span>Line 2<span class="hljs-char escape_">\t</span>Tabbed&quot;</span>
+
+<span class="hljs-title function_">Name</span> <span class="hljs-punctuation">:=</span> <span class="hljs-string">&quot;Alice&quot;</span>
+<span class="hljs-title function_">Message</span> <span class="hljs-punctuation">:=</span> <span class="hljs-string">&quot;Hello, <span class="hljs-subst">{Name}</span>!&quot;</span>
+Message <span class="hljs-operator">=</span> <span class="hljs-string">&quot;Hello, Alice!&quot;</span>
+
+<span class="hljs-title function_">Age</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">30</span>
+<span class="hljs-title function_">Info</span> <span class="hljs-punctuation">:=</span> <span class="hljs-string">&quot;Age next year: <span class="hljs-subst">{Age <span class="hljs-operator">+</span> <span class="hljs-number">1</span>}</span>&quot;</span>                      <span class="hljs-comment"># Any expression</span>
+Info <span class="hljs-operator">=</span> <span class="hljs-string">&quot;Age next year: 31&quot;</span>
+
+<span class="hljs-title function_">Formatted</span> <span class="hljs-punctuation">:=</span> <span class="hljs-string">&quot;Distance: <span class="hljs-subst">{<span class="hljs-title function_">Format</span>(<span class="hljs-number">5.5</span><span class="hljs-punctuation">,</span> ?<span class="hljs-title function_">Decimals</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">2</span>)}</span>&quot;</span>  <span class="hljs-comment"># Call with named argument</span>
+
+<span class="hljs-title function_">LongMessage</span> <span class="hljs-punctuation">:=</span> <span class="hljs-string">&quot;This is a multi-line <span class="hljs-subst">{
+}</span>string that continues across <span class="hljs-subst">{
+}</span>multiple lines.&quot;</span>
+LongMessage <span class="hljs-operator">=</span> <span class="hljs-string">&quot;This is a multi-line string that continues across multiple lines.&quot;</span>

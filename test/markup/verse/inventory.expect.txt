@@ -1,0 +1,81 @@
+<span class="hljs-comment"># An enumeration: type-safe constants, no boilerplate</span>
+<span class="hljs-title function_">item_rarity</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">enum</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">persistable</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span>
+    common
+    rare
+    legendary
+
+<span class="hljs-comment"># A struct: immutable value data, saved and restored with the player&#x27;s profile</span>
+<span class="hljs-title function_">item_stats</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">struct</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">persistable</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-title function_">Weight</span><span class="hljs-punctuation">:</span><span class="hljs-type">float</span> <span class="hljs-operator">=</span> <span class="hljs-number">1.0</span>
+    <span class="hljs-title function_">Value</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>
+
+<span class="hljs-title function_">game_item</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">final</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">persistable</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-title function_">Name</span><span class="hljs-punctuation">:</span><span class="hljs-type">string</span>
+    <span class="hljs-title function_">Rarity</span><span class="hljs-punctuation">:</span>item_rarity <span class="hljs-operator">=</span> item_rarity.common
+    <span class="hljs-title function_">Stats</span><span class="hljs-punctuation">:</span>item_stats <span class="hljs-operator">=</span> item_stats{}
+
+    <span class="hljs-comment"># &lt;decides&gt; marks a function that may fail instead of returning</span>
+    <span class="hljs-title function_">GetRarityMultiplier</span>()<span class="hljs-operator">&lt;</span><span class="hljs-keyword">computes</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">decides</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">float</span> <span class="hljs-operator">=</span>
+        <span class="hljs-built_in">case</span>(Rarity)<span class="hljs-punctuation">:</span>
+            item_rarity.common <span class="hljs-operator">=&gt;</span> <span class="hljs-number">1.0</span>
+            item_rarity.rare <span class="hljs-operator">=&gt;</span> <span class="hljs-number">2.0</span>
+            _ <span class="hljs-operator">=&gt;</span> {<span class="hljs-literal">false</span>?<span class="hljs-punctuation">;</span> <span class="hljs-number">0.0</span>}  <span class="hljs-comment"># Fails on a rarity we have not priced</span>
+
+    <span class="hljs-title function_">GetEffectiveValue</span>()<span class="hljs-operator">&lt;</span><span class="hljs-keyword">reads</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">decides</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span>
+        Floor[Stats.Value <span class="hljs-operator">*</span> GetRarityMultiplier[]]
+
+<span class="hljs-title function_">inventory_system</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-type">var</span> <span class="hljs-title function_">Items</span><span class="hljs-punctuation">:</span>[]game_item <span class="hljs-operator">=</span> <span class="hljs-type">array</span>{}
+    <span class="hljs-type">var</span> <span class="hljs-title function_">Gold</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">1000</span>
+    <span class="hljs-title function_">MaxWeight</span><span class="hljs-punctuation">:</span><span class="hljs-type">float</span> <span class="hljs-operator">=</span> <span class="hljs-number">20.0</span>
+
+    <span class="hljs-title function_">GetTotalWeight</span>()<span class="hljs-operator">&lt;</span><span class="hljs-keyword">transacts</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">float</span> <span class="hljs-operator">=</span>
+        <span class="hljs-type">var</span> <span class="hljs-title function_">Total</span><span class="hljs-punctuation">:</span><span class="hljs-type">float</span> <span class="hljs-operator">=</span> <span class="hljs-number">0.0</span>
+        <span class="hljs-built_in">for</span> (<span class="hljs-title function_">Item</span> <span class="hljs-punctuation">:</span> Items)<span class="hljs-punctuation">:</span>
+            <span class="hljs-type">set</span> Total <span class="hljs-operator">+=</span> Item.Stats.Weight
+        Total
+
+    <span class="hljs-title function_">AddItem</span>(<span class="hljs-title function_">NewItem</span><span class="hljs-punctuation">:</span>game_item)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">transacts</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">decides</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span>
+        <span class="hljs-title function_">NewWeight</span> <span class="hljs-punctuation">:=</span> <span class="hljs-title function_">GetTotalWeight</span>() <span class="hljs-operator">+</span> NewItem.Stats.Weight
+        NewWeight <span class="hljs-operator">&lt;=</span> MaxWeight  <span class="hljs-comment"># A plain fact: if it is false, nothing below runs</span>
+        <span class="hljs-type">set</span> Items <span class="hljs-operator">+=</span> <span class="hljs-type">array</span>{NewItem}
+
+    <span class="hljs-comment"># Any failure below rolls back the gold as well as the item</span>
+    <span class="hljs-title function_">PurchaseItem</span>(<span class="hljs-title function_">ShopItem</span><span class="hljs-punctuation">:</span>game_item)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">transacts</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">decides</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span>
+        <span class="hljs-title function_">Price</span> <span class="hljs-punctuation">:=</span> ShopItem.GetEffectiveValue[]
+        Price <span class="hljs-operator">&lt;=</span> Gold
+        <span class="hljs-type">set</span> Gold <span class="hljs-operator">-=</span> Price
+        AddItem[ShopItem]
+
+    <span class="hljs-title function_">RemoveItem</span>(<span class="hljs-title function_">ItemName</span><span class="hljs-punctuation">:</span><span class="hljs-type">string</span>)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">transacts</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">decides</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span>game_item <span class="hljs-operator">=</span>
+        <span class="hljs-type">var</span> Found<span class="hljs-punctuation">:</span>?game_item <span class="hljs-operator">=</span> <span class="hljs-literal">false</span>
+        <span class="hljs-type">var</span> <span class="hljs-title function_">Rest</span><span class="hljs-punctuation">:</span>[]game_item <span class="hljs-operator">=</span> <span class="hljs-type">array</span>{}
+        <span class="hljs-built_in">for</span> (<span class="hljs-title function_">Item</span> <span class="hljs-punctuation">:</span> Items)<span class="hljs-punctuation">:</span>
+            <span class="hljs-built_in">if</span> (Item.Name <span class="hljs-operator">=</span> ItemName<span class="hljs-punctuation">,</span> <span class="hljs-operator">not</span> Found?)<span class="hljs-punctuation">:</span>
+                <span class="hljs-type">set</span> Found <span class="hljs-operator">=</span> <span class="hljs-type">option</span>{Item}
+            <span class="hljs-built_in">else</span><span class="hljs-punctuation">:</span>
+                <span class="hljs-type">set</span> Rest <span class="hljs-operator">+=</span> <span class="hljs-type">array</span>{Item}
+        <span class="hljs-type">set</span> Items <span class="hljs-operator">=</span> Rest
+        Found?  <span class="hljs-comment"># Fails if no item had that name</span>
+
+    <span class="hljs-title function_">FilterItems</span>(<span class="hljs-title function_">Predicate</span><span class="hljs-punctuation">:</span><span class="hljs-type">type</span>{<span class="hljs-title function_">_</span>(<span class="hljs-punctuation">:</span>game_item)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">computes</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">decides</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">void</span>})<span class="hljs-operator">&lt;</span><span class="hljs-keyword">reads</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span>[]game_item <span class="hljs-operator">=</span>
+        <span class="hljs-built_in">for</span> (<span class="hljs-title function_">Item</span> <span class="hljs-punctuation">:</span> Items<span class="hljs-punctuation">,</span> Predicate[Item])<span class="hljs-punctuation">:</span>
+            Item
+
+<span class="hljs-title function_">Bag</span> <span class="hljs-punctuation">:=</span> inventory_system{}
+<span class="hljs-title function_">Sword</span> <span class="hljs-punctuation">:=</span> game_item{<span class="hljs-title function_">Name</span> <span class="hljs-punctuation">:=</span> <span class="hljs-string">&quot;Rusty Sword&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-title function_">Stats</span> <span class="hljs-punctuation">:=</span> item_stats{<span class="hljs-title function_">Weight</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">5.0</span><span class="hljs-punctuation">,</span> <span class="hljs-title function_">Value</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">50</span>}}
+<span class="hljs-title function_">Crown</span> <span class="hljs-punctuation">:=</span> game_item{<span class="hljs-title function_">Name</span> <span class="hljs-punctuation">:=</span> <span class="hljs-string">&quot;Golden Crown&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-title function_">Rarity</span> <span class="hljs-punctuation">:=</span> item_rarity.rare<span class="hljs-punctuation">,</span> <span class="hljs-title function_">Stats</span> <span class="hljs-punctuation">:=</span> item_stats{<span class="hljs-title function_">Weight</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">90.0</span><span class="hljs-punctuation">,</span> <span class="hljs-title function_">Value</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">300</span>}}
+
+Bag.PurchaseItem[Sword]
+Bag.Gold <span class="hljs-operator">=</span> <span class="hljs-number">950</span>
+
+<span class="hljs-comment"># The crown is affordable but too heavy, so its price is refunded too</span>
+<span class="hljs-operator">not</span> Bag.PurchaseItem[Crown]
+Bag.Gold <span class="hljs-operator">=</span> <span class="hljs-number">950</span>
+
+<span class="hljs-title function_">IsRareOrLegendary</span>(<span class="hljs-title function_">Item</span><span class="hljs-punctuation">:</span>game_item)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">computes</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">decides</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span>
+    Item.Rarity <span class="hljs-operator">=</span> item_rarity.rare <span class="hljs-operator">or</span> Item.Rarity <span class="hljs-operator">=</span> item_rarity.legendary
+
+Bag.<span class="hljs-title function_">FilterItems</span>(IsRareOrLegendary).Length <span class="hljs-operator">=</span> <span class="hljs-number">0</span>
+Bag.RemoveItem[<span class="hljs-string">&quot;Rusty Sword&quot;</span>].Name <span class="hljs-operator">=</span> <span class="hljs-string">&quot;Rusty Sword&quot;</span>
+Bag.Items.Length <span class="hljs-operator">=</span> <span class="hljs-number">0</span>

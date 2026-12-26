@@ -1,0 +1,81 @@
+# An enumeration: type-safe constants, no boilerplate
+item_rarity := enum<persistable>:
+    common
+    rare
+    legendary
+
+# A struct: immutable value data, saved and restored with the player's profile
+item_stats := struct<persistable>:
+    Weight:float = 1.0
+    Value:int = 0
+
+game_item := class<final><persistable>:
+    Name:string
+    Rarity:item_rarity = item_rarity.common
+    Stats:item_stats = item_stats{}
+
+    # <decides> marks a function that may fail instead of returning
+    GetRarityMultiplier()<computes><decides>:float =
+        case(Rarity):
+            item_rarity.common => 1.0
+            item_rarity.rare => 2.0
+            _ => {false?; 0.0}  # Fails on a rarity we have not priced
+
+    GetEffectiveValue()<reads><decides>:int =
+        Floor[Stats.Value * GetRarityMultiplier[]]
+
+inventory_system := class:
+    var Items:[]game_item = array{}
+    var Gold:int = 1000
+    MaxWeight:float = 20.0
+
+    GetTotalWeight()<transacts>:float =
+        var Total:float = 0.0
+        for (Item : Items):
+            set Total += Item.Stats.Weight
+        Total
+
+    AddItem(NewItem:game_item)<transacts><decides>:void =
+        NewWeight := GetTotalWeight() + NewItem.Stats.Weight
+        NewWeight <= MaxWeight  # A plain fact: if it is false, nothing below runs
+        set Items += array{NewItem}
+
+    # Any failure below rolls back the gold as well as the item
+    PurchaseItem(ShopItem:game_item)<transacts><decides>:void =
+        Price := ShopItem.GetEffectiveValue[]
+        Price <= Gold
+        set Gold -= Price
+        AddItem[ShopItem]
+
+    RemoveItem(ItemName:string)<transacts><decides>:game_item =
+        var Found:?game_item = false
+        var Rest:[]game_item = array{}
+        for (Item : Items):
+            if (Item.Name = ItemName, not Found?):
+                set Found = option{Item}
+            else:
+                set Rest += array{Item}
+        set Items = Rest
+        Found?  # Fails if no item had that name
+
+    FilterItems(Predicate:type{_(:game_item)<computes><decides>:void})<reads>:[]game_item =
+        for (Item : Items, Predicate[Item]):
+            Item
+
+Bag := inventory_system{}
+Sword := game_item{Name := "Rusty Sword", Stats := item_stats{Weight := 5.0, Value := 50}}
+Crown := game_item{Name := "Golden Crown", Rarity := item_rarity.rare, Stats := item_stats{Weight := 90.0, Value := 300}}
+
+Bag.PurchaseItem[Sword]
+Bag.Gold = 950
+
+# The crown is affordable but too heavy, so its price is refunded too
+not Bag.PurchaseItem[Crown]
+Bag.Gold = 950
+
+IsRareOrLegendary(Item:game_item)<computes><decides>:void =
+    Item.Rarity = item_rarity.rare or Item.Rarity = item_rarity.legendary
+
+Bag.FilterItems(IsRareOrLegendary).Length = 0
+Bag.RemoveItem["Rusty Sword"].Name = "Rusty Sword"
+Bag.Items.Length = 0
