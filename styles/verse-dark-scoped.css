@@ -16,6 +16,7 @@ pre code.language-verse {
 
 /* editor.background in Epic's verse-dark theme is black */
 .language-verse,
+.language-verse .hljs,
 .hljs.language-verse {
     color: #b9d6ff;
     background: #000000;

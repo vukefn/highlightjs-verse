@@ -84,6 +84,10 @@ describe('themes', () => {
         expect(scoped['.language-verse .hljs-title.function_']).toEqual(scoped['.language-verse .hljs-title']);
     });
 
+    test('the scoped theme also colors a code element inside a .language-verse wrapper', () => {
+        expect(scoped['.language-verse .hljs']).toEqual(base);
+    });
+
     test('the base text color is the same in both themes', () => {
         expect(base.color).toBe(dark['.hljs'].color);
     });

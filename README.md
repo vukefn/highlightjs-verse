@@ -31,6 +31,9 @@ hljs.registerLanguage('verse', verse);
 // Highlight a code string
 const result = hljs.highlight(code, { language: 'verse' });
 
+// The Verse theme needs the language-verse class around the result
+const html = `<pre><code class="hljs language-verse">${result.value}</code></pre>`;
+
 // Or highlight a DOM element
 hljs.highlightElement(document.querySelector('code'));
 ```
