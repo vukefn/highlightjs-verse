@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Added
+
+- `styles/verse-dark-scoped.css`, a theme that styles only `.language-verse` blocks and has its own dark background. ([#27])
+
+### Fixed
+
+- Escape sequences such as `\n` get their gold color in `verse-dark.css`. ([#27])
+- The CDN example in the README loads highlight.js from a working URL, uses a dark theme and starts the highlighting. ([#27])
+
 ## [1.3.1] - 2026-12-14
 
 ### Changed
@@ -62,3 +71,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 [#10]: https://github.com/vukefn/highlightjs-verse/issues/10
 [#11]: https://github.com/vukefn/highlightjs-verse/issues/11
+[#27]: https://github.com/vukefn/highlightjs-verse/issues/27

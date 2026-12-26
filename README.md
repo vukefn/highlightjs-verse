@@ -6,7 +6,7 @@
 
 [Verse](https://dev.epicgames.com/documentation/en-us/uefn/verse-language-reference) language grammar and theme for [highlight.js](https://highlightjs.org/).
 
-Verse is the programming language for [Unreal Editor for Fortnite (UEFN)](https://dev.epicgames.com/documentation/en-us/uefn/unreal-editor-for-fortnite-documentation) by Epic Games. This package adds Verse syntax highlighting support to highlight.js with colors matching Epic's official VS Code extension.
+Verse is the programming language for [Unreal Editor for Fortnite (UEFN)](https://dev.epicgames.com/documentation/en-us/uefn/unreal-editor-for-fortnite-documentation) by Epic Games. This package adds Verse syntax highlighting to highlight.js, with colors based on the theme of Epic's official VS Code extension.
 
 ## Install
 
@@ -23,7 +23,8 @@ TypeScript type definitions ship with the package as of 1.2.0 (no `@types/highli
 ```js
 import hljs from 'highlight.js/lib/core';
 import verse from 'highlightjs-verse';
-import 'highlightjs-verse/styles/verse-dark.css';
+import 'highlight.js/styles/github-dark.css';
+import 'highlightjs-verse/styles/verse-dark-scoped.css';
 
 hljs.registerLanguage('verse', verse);
 
@@ -49,16 +50,18 @@ const html = hljs.highlight(verseCode, { language: 'verse' }).value;
 ### Browser / CDN
 
 ```html
-<!-- highlight.js core -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlight.js@11/styles/default.min.css">
-<script src="https://cdn.jsdelivr.net/npm/highlight.js@11/highlight.min.js"></script>
+<!-- highlight.js core and a dark theme -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11/styles/github-dark.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@highlightjs/cdn-assets@11/highlight.min.js"></script>
 
-<!-- Verse support (auto-registers, no extra JS needed) -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlightjs-verse@1/styles/verse-dark.css">
+<!-- Verse grammar and theme -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/highlightjs-verse@1/styles/verse-dark-scoped.css">
 <script src="https://cdn.jsdelivr.net/npm/highlightjs-verse@1/dist/verse.min.js"></script>
+
+<script>hljs.highlightAll();</script>
 ```
 
-The browser build auto-registers the language — just include the script and go:
+The browser build registers the language itself. Mark your code blocks with `language-verse`:
 
 ```html
 <pre><code class="language-verse">
@@ -110,18 +113,25 @@ Now ` ```verse ` code fences in markdown are syntax highlighted.
 | Declaration keywords | `var`, `set`, `ref`, `in` | Slate blue `#8499b7` |
 | Built-in types | `int`, `float`, `string`, `logic`, `option` | Slate blue `#8499b7` |
 | Type specifiers | `class`, `struct`, `interface` | Blue `#569cd6` |
-| Operators | `+`, `->`, `=>`, `:=` | Teal `#77AFAF` |
+| Operators | `+`, `->`, `=>` | Teal `#77AFAF` |
 | Logical operators | `and`, `or`, `not` | Teal `#77AFAF` |
 | Functions/definitions | `MyFunc(...)`, `Name : type` | Purple `#e5c2ff` |
 | Paths | `/Fortnite.com/Devices` | Blue `#569cd6` |
 | Literals | `true`, `false` | Blue `#569cd6` |
-| Punctuation | `:`, `;`, `,`, `@` | Slate blue `#8499b7` |
+| Punctuation | `:=`, `:`, `;`, `,`, `@` | Slate blue `#8499b7` |
 
-## Theme
+## Themes
 
-The `verse-dark` theme ships as a standalone CSS file at `styles/verse-dark.css`. Colors are sourced from Epic Games' official [VS Code Verse extension](https://marketplace.visualstudio.com/items?itemName=epicgames.verse) (`verse-dark.tmTheme.json`).
+| File | Applies to | Background |
+|---|---|---|
+| `styles/verse-dark-scoped.css` | `.language-verse` blocks only | Black |
+| `styles/verse-dark.css` | Every language on the page | Transparent |
 
-The theme uses a transparent background, so it layers on top of whatever code block styling your site already has. Pair it with highlight.js's built-in dark themes, or use your own.
+**`verse-dark-scoped.css`**: load it after your main highlight.js theme, light or dark. It needs the `language-verse` class on the code block, which `hljs.highlightElement()` and most Markdown renderers add for you.
+
+**`verse-dark.css`**: its text is light, so use it only where your code blocks already have a dark background. If you load it after another highlight.js theme, it changes the colors of all languages and removes that theme's background.
+
+The colors are based on `verse-dark.tmTheme.json` from Epic Games' [VS Code Verse extension](https://marketplace.visualstudio.com/items?itemName=epicgames.verse). This package also highlights tokens that the extension leaves plain, such as function calls and built-in types.
 
 ## Requirements
 

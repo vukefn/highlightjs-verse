@@ -1,9 +1,10 @@
 /**
  * Verse Dark theme for highlight.js
  *
- * Colors sourced from Epic Games' verse-dark.tmTheme.json
- * (VS Code Verse extension). Background is transparent so
- * the dashboard's existing code-block styles remain in control.
+ * Colors based on Epic Games' verse-dark.tmTheme.json
+ * (VS Code Verse extension). Applies to every language on the page.
+ * The background is transparent, so the page must supply a dark one.
+ * verse-dark-scoped.css styles only Verse and has its own background.
  */
 
 /* Base — light blue (variable/identifier) as default text color.
@@ -26,7 +27,7 @@
 }
 
 /* Escape characters — gold */
-.hljs-char\.escape {
+.hljs-char.escape_ {
     color: #B89047;
 }
 
