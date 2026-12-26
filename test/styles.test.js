@@ -74,6 +74,11 @@ describe('themes', () => {
         }
     });
 
+    test('the scoped theme clears the effects of the main theme', () => {
+        expect(scoped['.language-verse [class^="hljs-"]']).toEqual({ background: 'none', opacity: '1' });
+        expect(base.filter).toBe('none');
+    });
+
     test('the base text color is the same in both themes', () => {
         expect(base.color).toBe(dark['.hljs'].color);
     });

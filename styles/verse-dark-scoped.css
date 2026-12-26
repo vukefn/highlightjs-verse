@@ -15,6 +15,13 @@ pre code.language-verse {
 .language-verse {
     color: #b9d6ff;
     background: #000000;
+    filter: none;
+}
+
+/* Some highlight.js themes give single tokens a background or fade them */
+.language-verse [class^="hljs-"] {
+    background: none;
+    opacity: 1;
 }
 
 .language-verse .hljs-comment {
