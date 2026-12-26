@@ -62,8 +62,7 @@
 }
 
 /* Defined names / functions — light purple */
-.hljs-title,
-.hljs-title\.function {
+.hljs-title {
     color: #e5c2ff;
 }
 
