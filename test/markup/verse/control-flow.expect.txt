@@ -1,0 +1,63 @@
+<span class="hljs-built_in">for</span> (Index <span class="hljs-operator">-&gt;</span> <span class="hljs-title function_">Item</span> <span class="hljs-punctuation">:</span> Collection) {
+    <span class="hljs-title function_">Print</span>(<span class="hljs-string">&quot;Item at <span class="hljs-subst">{Index}</span> is <span class="hljs-subst">{Item}</span>&quot;</span>)
+}
+
+<span class="hljs-built_in">loop</span> {
+    <span class="hljs-title function_">Value</span> <span class="hljs-punctuation">:=</span> <span class="hljs-title function_">GetNext</span>()
+    <span class="hljs-built_in">if</span> (Done[Value]) <span class="hljs-built_in">then</span> <span class="hljs-keyword">break</span>
+    <span class="hljs-title function_">Process</span>(Value)
+}
+
+<span class="hljs-type">var</span> <span class="hljs-title function_">Count</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>
+
+<span class="hljs-title function_">Result</span> <span class="hljs-punctuation">:=</span> <span class="hljs-built_in">loop</span><span class="hljs-punctuation">:</span>          <span class="hljs-comment"># Result has type &#x27;true&#x27;</span>
+    <span class="hljs-type">set</span> Count <span class="hljs-operator">+=</span> <span class="hljs-number">1</span>
+    <span class="hljs-built_in">if</span> (Count <span class="hljs-operator">&gt;=</span> <span class="hljs-number">3</span>)<span class="hljs-punctuation">:</span>
+        <span class="hljs-keyword">break</span>
+Count <span class="hljs-operator">=</span> <span class="hljs-number">3</span>
+
+<span class="hljs-comment"># Block form with do:</span>
+<span class="hljs-title function_">FirstMatch</span> <span class="hljs-punctuation">:=</span> <span class="hljs-built_in">first</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-title function_">X</span> <span class="hljs-punctuation">:</span> Collection
+    Predicate[X]
+<span class="hljs-built_in">do</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-title function_">Process</span>(X)
+FirstMatch <span class="hljs-operator">=</span> <span class="hljs-number">20</span>
+
+<span class="hljs-comment"># Braces form</span>
+<span class="hljs-built_in">first</span>(<span class="hljs-title function_">X</span> <span class="hljs-punctuation">:</span> Collection<span class="hljs-punctuation">;</span> Predicate[X]){ <span class="hljs-title function_">Process</span>(X) } <span class="hljs-operator">=</span> <span class="hljs-number">20</span>
+
+<span class="hljs-comment"># Dot form for single expressions</span>
+<span class="hljs-built_in">first</span>(<span class="hljs-title function_">X</span> <span class="hljs-punctuation">:</span> Collection<span class="hljs-punctuation">;</span> Predicate[X]). <span class="hljs-title function_">Process</span>(X) <span class="hljs-operator">=</span> <span class="hljs-number">20</span>
+
+<span class="hljs-title function_">ProcessFile</span>(<span class="hljs-title function_">FileName</span><span class="hljs-punctuation">:</span><span class="hljs-type">string</span>)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">transacts</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">decides</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span>
+    <span class="hljs-title function_">File</span> <span class="hljs-punctuation">:=</span> <span class="hljs-title function_">OpenFile</span>(FileName)?
+    <span class="hljs-built_in">defer</span><span class="hljs-punctuation">:</span>
+        <span class="hljs-title function_">CloseFile</span>(File)  <span class="hljs-comment"># Runs on success or early exit</span>
+
+    <span class="hljs-title function_">Contents</span> <span class="hljs-punctuation">:=</span> <span class="hljs-title function_">ReadFile</span>(File)?
+    ProcessContents[Contents]
+    SaveResults[]
+
+ProcessFile[<span class="hljs-string">&quot;save.dat&quot;</span>]
+
+<span class="hljs-title function_">OptimizedCalculation</span>()<span class="hljs-punctuation">:</span><span class="hljs-type">float</span> <span class="hljs-operator">=</span>
+    <span class="hljs-built_in">profile</span>(<span class="hljs-string">&quot;Complex Math&quot;</span>)<span class="hljs-punctuation">:</span>
+        <span class="hljs-type">var</span> <span class="hljs-title function_">Result</span><span class="hljs-punctuation">:</span><span class="hljs-type">float</span> <span class="hljs-operator">=</span> <span class="hljs-number">0.0</span>
+        <span class="hljs-built_in">for</span> (<span class="hljs-title function_">I</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">1</span><span class="hljs-operator">..</span><span class="hljs-number">1000000</span>)<span class="hljs-punctuation">:</span>
+            <span class="hljs-type">set</span> Result <span class="hljs-operator">+=</span> <span class="hljs-title function_">Sin</span>(I<span class="hljs-operator">*</span><span class="hljs-number">1.0</span>) <span class="hljs-operator">*</span> <span class="hljs-title function_">Cos</span>(I<span class="hljs-operator">*</span><span class="hljs-number">1.0</span>)
+        Result
+
+<span class="hljs-title function_">rect</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-title function_">Width</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span>
+    <span class="hljs-title function_">Height</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span>
+    <span class="hljs-title function_">Area</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span>
+
+<span class="hljs-title function_">Square</span> <span class="hljs-punctuation">:=</span> rect<span class="hljs-punctuation">:</span>
+    <span class="hljs-built_in">let</span><span class="hljs-punctuation">:</span>
+        <span class="hljs-title function_">S</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">4</span>    <span class="hljs-comment"># computed once, used by three initializers</span>
+    <span class="hljs-title function_">Width</span> <span class="hljs-punctuation">:=</span> S
+    <span class="hljs-title function_">Height</span> <span class="hljs-punctuation">:=</span> S
+    <span class="hljs-title function_">Area</span> <span class="hljs-punctuation">:=</span> S <span class="hljs-operator">*</span> S
+
+Square.Area <span class="hljs-operator">=</span> <span class="hljs-number">16</span>

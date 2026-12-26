@@ -1,0 +1,131 @@
+game_state := class:
+    Score<public> : int = 0                    # Anyone can read
+    var Lives<private> : int = 3               # Only this class can access
+    var Shield<protected> : float = 100.0      # This class and subclasses
+    DebugInfo<internal> : string = ""          # Same module only
+
+    # Public method - anyone can call
+    GetLives<public>() : int = Lives
+
+    # Protected method - subclasses can override
+    OnLifeLost<protected>() : void = {}
+
+    # Private helper - only this class
+    ValidateState<private>() : void = {}
+
+entity := class{}
+
+component := class<abstract><unique><castable><final_super_base>:
+    Parent:entity
+
+physics_component := class<final_super>(component):
+    Mass:float = 1.0
+
+# Valid: further subclassing is allowed
+gravity_component := class(physics_component):
+    GravityScale:float = 1.0
+
+character := class(damageable, healable):
+    var Health : int = 100
+
+    TakeDamage<override>(Amount:int)<transacts>:void =
+        set Health = Max(0, Health - Amount)
+
+    # MaxHealth and IsAlive are inherited unchanged
+    GetHealth<override>()<reads>:int = Health
+
+    Heal<override>(Amount:int)<transacts>:void =
+        set Health = Min(MaxHealth, Health + Amount)
+
+Hero := character{}
+Hero.TakeDamage(30)
+Hero.GetHealth() = 70
+Hero.IsAlive() = true
+Hero.Heal(100)
+Hero.GetHealth() = 100
+
+subscribable_property := interface:
+    # External field with accessor methods
+    var Value<getter(GetValue)><setter(SetValue)>:int = external{}
+
+    # Internal storage
+    var Storage:int = 100
+
+    # Getter adds computation
+    GetValue(:accessor):int = Storage + 10
+
+    # Setter adds validation
+    SetValue(:accessor, NewValue:int):void =
+        if (NewValue >= 0):
+            set Storage = NewValue
+
+tracked_value := class(subscribable_property){}
+
+Object := tracked_value{}
+
+# Uses the getter: Storage + 10
+Object.Value = 110
+
+# Uses the setter, which validates and writes Storage
+set Object.Value = 150
+Object.Value = 160
+
+inventory := class:
+    var Items<public><getter(GetItems)><setter(SetItems)><remover(RemoveItem)>:[int]int = external{}
+
+    var Store:[int]int = map{}
+
+    # The whole map, and one entry of it
+    GetItems(:accessor)<transacts>:[int]int = Store
+    GetItems(:accessor, Slot:int)<transacts><decides>:int = Store[Slot]
+
+    SetItems(:accessor, NewItems:[int]int)<transacts>:void = set Store = NewItems
+    SetItems(:accessor, Slot:int, Count:int)<transacts>:void =
+        if (set Store[Slot] = Count) {}
+
+    # Called when an entry is removed through Items
+    RemoveItem(:accessor, Slot:int)<transacts>:void =
+        set Store[Slot] : false
+
+Bag := inventory{}
+set Bag.Items[3] = 4
+Bag.Items[3] = 4
+
+set Bag.Items[3] : false
+not Bag.Items[3]
+Bag.Store.Length = 0
+
+component := class<abstract><castable>:
+    Owner:entity = entity{}
+
+physics_component := class<castable><concrete>(component):
+    Velocity:float = 0.0
+
+factory := class:
+    # Must be both castable (for type queries) and concrete (to instantiate)
+    CompType:castable_concrete_subtype(component)
+
+    CreateAndCast():component =
+        # Can instantiate because CompType is concrete
+        Instance := CompType{}
+        # Can cast because CompType is castable
+        if (Specific := CompType[Instance]):
+            Specific
+        else:
+            Instance
+
+Made := factory{CompType := physics_component}.CreateAndCast()
+physics_component[Made].Velocity = 0.0
+
+# closed enum - cannot add values after publication
+direction := enum<closed>:  # <closed> is the default
+    North
+    East
+    South
+    West
+
+# open enum - can add new values after publication
+weapon_type := enum<open>:
+    Sword
+    Bow
+    # Staff, Wand, Dagger, etc. can be added in updates

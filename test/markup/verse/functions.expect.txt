@@ -1,0 +1,97 @@
+<span class="hljs-title function_">Pair</span><span class="hljs-punctuation">:</span><span class="hljs-type">tuple</span>(<span class="hljs-type">int</span><span class="hljs-punctuation">,</span><span class="hljs-type">int</span>) <span class="hljs-operator">=</span> (<span class="hljs-number">10</span><span class="hljs-punctuation">,</span> <span class="hljs-number">20</span>)
+<span class="hljs-title function_">Record</span><span class="hljs-punctuation">:</span><span class="hljs-type">tuple</span>(<span class="hljs-type">int</span><span class="hljs-punctuation">,</span><span class="hljs-type">string</span><span class="hljs-punctuation">,</span><span class="hljs-type">logic</span>) <span class="hljs-operator">=</span> (<span class="hljs-number">42</span><span class="hljs-punctuation">,</span> <span class="hljs-string">&quot;hello&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-literal">true</span>)
+
+<span class="hljs-title function_">ProcessRational</span>(<span class="hljs-title function_">X</span><span class="hljs-punctuation">:</span><span class="hljs-type">rational</span>)<span class="hljs-punctuation">:</span><span class="hljs-type">rational</span> <span class="hljs-operator">=</span> X
+
+<span class="hljs-comment"># Can pass integers directly</span>
+<span class="hljs-title function_">ProcessRational</span>(<span class="hljs-number">5</span>) <span class="hljs-operator">=</span> <span class="hljs-number">5</span><span class="hljs-operator">/</span><span class="hljs-number">1</span>     <span class="hljs-comment"># 5 is implicitly 5/1 (rational)</span>
+<span class="hljs-title function_">ProcessRational</span>(<span class="hljs-number">0</span>) <span class="hljs-operator">=</span> <span class="hljs-number">0</span><span class="hljs-operator">/</span><span class="hljs-number">1</span>     <span class="hljs-comment"># 0 is implicitly 0/1 (rational)</span>
+
+<span class="hljs-title function_">A</span> <span class="hljs-punctuation">:</span><span class="hljs-type">char</span> <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;e&#x27;</span>                       <span class="hljs-comment"># ok</span>
+<span class="hljs-title function_">B</span> <span class="hljs-punctuation">:</span><span class="hljs-type">char32</span> <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;é&#x27;</span>                     <span class="hljs-comment"># ok</span>
+<span class="hljs-comment"># C :char = &#x27;é&#x27;                     # error: type of &#x27;é&#x27; is char32</span>
+<span class="hljs-comment"># D :char32 = &#x27;e&#x27;                   # error: type of &#x27;e&#x27; is char</span>
+
+<span class="hljs-title function_">FirstInt</span>(<span class="hljs-title function_">X</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span><span class="hljs-punctuation">,</span> <span class="hljs-punctuation">:</span><span class="hljs-type">any</span>) <span class="hljs-punctuation">:</span> <span class="hljs-type">int</span> <span class="hljs-operator">=</span> X
+
+<span class="hljs-comment"># Valid: covariant key and value</span>
+<span class="hljs-title function_">ProcessMap</span>(<span class="hljs-title function_">M</span><span class="hljs-punctuation">:</span>[t]u <span class="hljs-built_in">where</span> <span class="hljs-title function_">t</span><span class="hljs-punctuation">:</span><span class="hljs-type">subtype</span>(<span class="hljs-type">comparable</span>)<span class="hljs-punctuation">,</span> <span class="hljs-title function_">u</span><span class="hljs-punctuation">:</span><span class="hljs-type">type</span>)<span class="hljs-punctuation">:</span>[t]u <span class="hljs-operator">=</span> M
+
+<span class="hljs-title function_">scoreboard</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-type">var</span> <span class="hljs-title function_">Score</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>
+
+    <span class="hljs-title function_">BonusFor</span>(<span class="hljs-title function_">Streak</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span>)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">computes</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> Streak <span class="hljs-operator">*</span> <span class="hljs-number">100</span>  <span class="hljs-comment"># No side effects</span>
+    <span class="hljs-title function_">CurrentScore</span>()<span class="hljs-operator">&lt;</span><span class="hljs-keyword">reads</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> Score                  <span class="hljs-comment"># Can read mutable state</span>
+    <span class="hljs-title function_">AddPoints</span>(<span class="hljs-title function_">Points</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span>)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">transacts</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span> <span class="hljs-type">set</span> Score <span class="hljs-operator">+=</span> Points  <span class="hljs-comment"># Can read, write, allocate</span>
+
+<span class="hljs-title function_">point</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">computes</span><span class="hljs-operator">&gt;</span>{ <span class="hljs-title function_">X</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span><span class="hljs-punctuation">;</span> <span class="hljs-title function_">Y</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> }
+
+(<span class="hljs-title function_">P</span><span class="hljs-punctuation">:</span>point).<span class="hljs-title function_">Translate</span>(<span class="hljs-title function_">DX</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span><span class="hljs-punctuation">,</span> <span class="hljs-title function_">DY</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span>)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">allocates</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span>point <span class="hljs-operator">=</span>
+    point{<span class="hljs-title function_">X</span> <span class="hljs-punctuation">:=</span> P.X <span class="hljs-operator">+</span> DX<span class="hljs-punctuation">,</span> <span class="hljs-title function_">Y</span> <span class="hljs-punctuation">:=</span> P.Y <span class="hljs-operator">+</span> DY}
+
+<span class="hljs-title function_">Origin</span> <span class="hljs-punctuation">:=</span> point{<span class="hljs-title function_">X</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">0</span><span class="hljs-punctuation">,</span> <span class="hljs-title function_">Y</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">0</span>}
+<span class="hljs-title function_">Delta</span> <span class="hljs-punctuation">:=</span> (<span class="hljs-number">5</span><span class="hljs-punctuation">,</span> <span class="hljs-number">10</span>)
+<span class="hljs-title function_">NewPoint</span> <span class="hljs-punctuation">:=</span> Origin.<span class="hljs-title function_">Translate</span>(Delta)  <span class="hljs-comment"># Tuple expands to two arguments</span>
+NewPoint.Y <span class="hljs-operator">=</span> <span class="hljs-number">10</span>
+
+<span class="hljs-title function_">MakePlayer</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">constructor</span><span class="hljs-operator">&gt;</span>(<span class="hljs-title function_">InName</span><span class="hljs-punctuation">:</span><span class="hljs-type">string</span><span class="hljs-punctuation">,</span> <span class="hljs-title function_">InLevel</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span>)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">transacts</span><span class="hljs-operator">&gt;</span> <span class="hljs-punctuation">:=</span> player<span class="hljs-punctuation">:</span>
+    <span class="hljs-title function_">Name</span> <span class="hljs-punctuation">:=</span> InName
+    <span class="hljs-title function_">Level</span> <span class="hljs-punctuation">:=</span> InLevel
+    <span class="hljs-title function_">Health</span> <span class="hljs-punctuation">:=</span> InLevel <span class="hljs-operator">*</span> <span class="hljs-number">100</span>
+
+<span class="hljs-title function_">Hero</span> <span class="hljs-punctuation">:=</span> <span class="hljs-title function_">MakePlayer</span>(<span class="hljs-string">&quot;Aldric&quot;</span><span class="hljs-punctuation">,</span> <span class="hljs-number">5</span>)   <span class="hljs-comment"># call it by name</span>
+Hero.Health <span class="hljs-operator">=</span> <span class="hljs-number">500</span>
+
+<span class="hljs-title function_">component</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-title function_">Cost</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">1</span>
+<span class="hljs-title function_">timer</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span>(component)<span class="hljs-punctuation">:</span>
+    <span class="hljs-title function_">Cost</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">override</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">2</span>
+
+<span class="hljs-comment"># A parameter can be instantiated and cast to, just like a field</span>
+<span class="hljs-title function_">Replace</span>(<span class="hljs-title function_">Kind</span><span class="hljs-punctuation">:</span><span class="hljs-type">castable_concrete_subtype</span>(component)<span class="hljs-punctuation">,</span> <span class="hljs-title function_">Old</span><span class="hljs-punctuation">:</span>component)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">transacts</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span>component <span class="hljs-operator">=</span>
+    <span class="hljs-built_in">if</span> (Kind[Old])<span class="hljs-punctuation">:</span>
+        Old          <span class="hljs-comment"># already the right kind</span>
+    <span class="hljs-built_in">else</span><span class="hljs-punctuation">:</span>
+        Kind{}       <span class="hljs-comment"># build a fresh one</span>
+
+<span class="hljs-title function_">CastOnly</span>(<span class="hljs-title function_">Kind</span><span class="hljs-punctuation">:</span><span class="hljs-type">castable_subtype</span>(component))<span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">1</span>
+<span class="hljs-title function_">MakeOnly</span>(<span class="hljs-title function_">Kind</span><span class="hljs-punctuation">:</span><span class="hljs-type">concrete_subtype</span>(component))<span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">2</span>
+
+<span class="hljs-comment"># Valid: it satisfies each of the weaker constraints</span>
+<span class="hljs-title function_">Split</span>(<span class="hljs-title function_">Kind</span><span class="hljs-punctuation">:</span><span class="hljs-type">castable_concrete_subtype</span>(component))<span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span>
+    <span class="hljs-title function_">CastOnly</span>(Kind) <span class="hljs-operator">+</span> <span class="hljs-title function_">MakeOnly</span>(Kind)
+
+<span class="hljs-comment"># ERROR: a castable_subtype is not known to be concrete</span>
+<span class="hljs-comment"># Forward(Kind:castable_subtype(component)):component = Replace(Kind, component{})</span>
+
+<span class="hljs-title function_">Replace</span>(timer<span class="hljs-punctuation">,</span> component{}).Cost <span class="hljs-operator">=</span> <span class="hljs-number">2</span>
+<span class="hljs-title function_">Replace</span>(component<span class="hljs-punctuation">,</span> timer{}).Cost <span class="hljs-operator">=</span> <span class="hljs-number">2</span>   <span class="hljs-comment"># a timer is a component, so it is kept</span>
+<span class="hljs-title function_">Split</span>(timer) <span class="hljs-operator">=</span> <span class="hljs-number">3</span>
+
+<span class="hljs-title function_">Twice</span>(<span class="hljs-title function_">X</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span>)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">closed</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">computes</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> X <span class="hljs-operator">*</span> <span class="hljs-number">2</span>
+
+<span class="hljs-title function_">Twice</span>(<span class="hljs-title function_">X</span><span class="hljs-punctuation">:</span><span class="hljs-type">float</span>)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">computes</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">float</span> <span class="hljs-operator">=</span> X <span class="hljs-operator">*</span> <span class="hljs-number">2.0</span>   <span class="hljs-comment"># ERROR: Twice is closed</span>
+
+<span class="hljs-title function_">HandleJumpInput</span>()<span class="hljs-operator">&lt;</span><span class="hljs-keyword">predicts</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span>
+    <span class="hljs-comment"># Runs immediately on the client for responsiveness</span>
+    <span class="hljs-title function_">StartJumpAnimation</span>()
+    <span class="hljs-title function_">PlayJumpSound</span>()
+    <span class="hljs-title function_">ApplyJumpVelocity</span>()
+
+<span class="hljs-title function_">queue</span>(<span class="hljs-title function_">t</span><span class="hljs-punctuation">:</span><span class="hljs-type">type</span>) <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-type">var</span> <span class="hljs-title function_">Contents</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">private</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span>[]t <span class="hljs-operator">=</span> ()
+
+    <span class="hljs-title function_">Push</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">public</span><span class="hljs-operator">&gt;</span>(<span class="hljs-title function_">Arg</span><span class="hljs-punctuation">:</span>t)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">transacts</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span>
+        <span class="hljs-type">set</span> Contents <span class="hljs-operator">+=</span> <span class="hljs-type">array</span>. Arg          <span class="hljs-comment"># polymorphic +=</span>
+
+    <span class="hljs-title function_">Pop</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">public</span><span class="hljs-operator">&gt;</span>()<span class="hljs-operator">&lt;</span><span class="hljs-keyword">transacts</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">decides</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span>t <span class="hljs-operator">=</span>
+        <span class="hljs-title function_">Result</span> <span class="hljs-punctuation">:=</span> Contents[Contents.Length <span class="hljs-operator">-</span> <span class="hljs-number">1</span>]
+        <span class="hljs-type">set</span> Contents <span class="hljs-operator">=</span> <span class="hljs-built_in">for</span> (Key<span class="hljs-operator">-&gt;</span><span class="hljs-title function_">Val</span><span class="hljs-punctuation">:</span>Contents<span class="hljs-punctuation">;</span> Key <span class="hljs-operator">&lt;&gt;</span> Contents.Length <span class="hljs-operator">-</span> <span class="hljs-number">1</span>). Val
+        Result
+
+<span class="hljs-title function_">Q</span> <span class="hljs-punctuation">:=</span> <span class="hljs-title function_">queue</span>(<span class="hljs-type">int</span>){}
+Q.<span class="hljs-title function_">Push</span>(<span class="hljs-number">1</span>)
+Q.<span class="hljs-title function_">Push</span>(<span class="hljs-number">2</span>)
+Q.Pop[] <span class="hljs-operator">=</span> <span class="hljs-number">2</span>
+Q.Pop[] <span class="hljs-operator">=</span> <span class="hljs-number">1</span>
+<span class="hljs-operator">not</span> Q.Pop[]   <span class="hljs-comment"># the queue is empty again</span>

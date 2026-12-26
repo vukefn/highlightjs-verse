@@ -31,23 +31,9 @@ describe('highlightjs-verse', () => {
             const lang = verse({});
             expect(lang.case_insensitive).toBe(false);
         });
-
-        test('contains 14 rules', () => {
-            const lang = verse({});
-            expect(lang.contains).toHaveLength(14);
-        });
     });
 
     describe('comments', () => {
-        test('line comment', () => {
-            expectToken('# this is a comment', 'comment', '# this is a comment');
-        });
-
-        test('block comment', () => {
-            const html = highlight('<# block #>');
-            expect(html).toContain('hljs-comment');
-        });
-
         test('nested block comment ends at the outer #>', () => {
             const html = highlight('<# a <# b #> c #> Code()');
             expect(html).toContain('&lt;# b #&gt;</span> c #&gt;</span>');
@@ -128,21 +114,6 @@ describe('highlightjs-verse', () => {
     });
 
     describe('strings', () => {
-        test('double-quoted string', () => {
-            expectToken('"hello world"', 'string', '"hello world"');
-        });
-
-        test('string with escape sequence', () => {
-            const html = highlight('"hello\\n"');
-            expect(html).toContain('hljs-char');
-            expect(html).toContain('\\n');
-        });
-
-        test('string interpolation', () => {
-            const html = highlight('"value: {x}"');
-            expect(html).toContain('hljs-subst');
-        });
-
         // Text outside the braces is checked too: a rule that leaks out of an
         // interpolation recolours the rest of the string.
         test.each([
@@ -152,7 +123,8 @@ describe('highlightjs-verse', () => {
             'array{1, 2}',
             'super{}.Describe()',
             'option{class{}}',
-            '<# comment #>Name'
+            '<# comment #>Name',
+            '(/Verse.org/Verse:)ToString(X)'
         ])('code in an interpolation is scoped as outside a string: %s', (code) => {
             expect(highlight(`"a{${code}}b"`)).toBe(
                 `<span class="hljs-string">&quot;a<span class="hljs-subst">{${highlight(code)}}</span>b&quot;</span>`
@@ -189,66 +161,9 @@ describe('highlightjs-verse', () => {
         });
     });
 
-    describe('numbers', () => {
-        test('integer', () => {
-            expectToken('42', 'number', '42');
-        });
-
-        test('float', () => {
-            expectToken('3.14', 'number', '3.14');
-        });
-
-        test('hex', () => {
-            expectToken('0xFF', 'number', '0xFF');
-        });
-
-        test('scientific notation', () => {
-            expectToken('1e10', 'number', '1e10');
-        });
-
-        test('bit-depth suffix', () => {
-            expectToken('Explicit := 12.34f64', 'number', '12.34f64');
-        });
-    });
-
-    describe('keywords', () => {
-        test('control flow keywords', () => {
-            expectToken('return', 'keyword', 'return');
-            expectToken('yield', 'keyword', 'yield');
-            expectToken('break', 'keyword', 'break');
-            expectToken('continue', 'keyword', 'continue');
-        });
-
-        test('block keywords as built_in', () => {
-            expectToken('x then y', 'built_in', 'then');
-            expectToken('x else y', 'built_in', 'else');
-        });
-
-        test('declaration keywords as type', () => {
-            const html = highlight('var x : int = 0');
-            expect(html).toContain('hljs-type');
-        });
-
-        test('literals', () => {
-            expectToken('true', 'literal', 'true');
-            expectToken('false', 'literal', 'false');
-        });
-    });
-
     // Words the compiler reserves. Epic's grammar scopes none of them; this
     // package does, for readability, the way it already does for specifiers.
     describe('reserved words and built-in types', () => {
-        const BLOCK_MACROS = ['if', 'for', 'loop', 'block', 'case', 'defer', 'spawn', 'race', 'sync', 'rush', 'branch', 'let', 'batch', 'first', 'assert', 'profile', 'await', 'upon', 'external'];
-        const BUILTIN_TYPES = ['int', 'float', 'string', 'void', 'char', 'logic', 'any', 'comparable', 'tuple', 'rational', 'array', 'map', 'option', 'char32', 'weak_map', 'generator', 'type', 'subtype', 'castable_subtype', 'concrete_subtype', 'castable_concrete_subtype'];
-
-        test.each(BLOCK_MACROS)('block macro %s is built_in', (word) => {
-            expectToken(word, 'built_in', word);
-        });
-
-        test.each(BUILTIN_TYPES)('built-in type %s is type', (word) => {
-            expectToken(word, 'type', word);
-        });
-
         test('if before a parenthesis is a keyword, not a function name', () => {
             const html = highlight('if (X > 1):');
             expect(html).toContain('<span class="hljs-built_in">if</span>');
@@ -311,123 +226,24 @@ describe('highlightjs-verse', () => {
             expect(highlight('dictate')).toBe('dictate');
         });
 
+        test('generator is a type and not a function name', () => {
+            expect(highlight('t3(u:type) := generator(t3(u))')).toContain('<span class="hljs-type">generator</span>');
+        });
+    });
+
+    describe('words and signs that no markup sample uses', () => {
         test.each([
-            ['profile("Complex Math"):', 'profile'],
-            ['PlayerDamage := profile("Damage Calculation"):', 'profile'],
-            ['Doubled := profile:\n    X * 2', 'profile'],
-            ['Level := await{Source.Level > 10}', 'await'],
-            ['upon(Health <= 0):\n    Eliminate()', 'upon'],
-            ['Watch := upon(X > 5):\n    Print("High")', 'upon'],
-            ['Early<public>():void = external {}', 'external'],
-            ['var Value<getter(GetValue)><setter(SetValue)>:int = external{}', 'external']
-        ])('block word in code: %s', (code, word) => {
-            expectToken(code, 'built_in', word);
-            expect(highlight(code)).not.toContain(`function_">${word}<`);
-        });
-
-        test.each([
-            ['Predicate:type{_(:game_item)<computes><decides>:void}', 'type'],
-            ['Make(t:subtype(entity)):t = t{}', 'subtype'],
-            ['dynamic_handler(t:castable_subtype(component)) := class:', 'castable_subtype'],
-            ['VehicleKind:concrete_subtype(vehicle) = vehicle', 'concrete_subtype'],
-            ['Kind:castable_concrete_subtype(vehicle) = vehicle', 'castable_concrete_subtype'],
-            ['var MyWeakMap:weak_map(int,int) = map{}', 'weak_map'],
-            ['t3(u:type) := generator(t3(u))', 'generator'],
-            ["B :char32 = 'x'", 'char32']
-        ])('type word in code: %s', (code, word) => {
-            expectToken(code, 'type', word);
-            expect(highlight(code)).not.toContain(`function_">${word}<`);
-        });
-
-        test('function calls are unchanged', () => {
-            expect(highlight('Print("x")')).toContain('<span class="hljs-title function_">Print</span>');
-            expect(highlight('MyFunc<public>()')).toContain('<span class="hljs-title function_">MyFunc</span>');
-        });
-
-        test('definitions are unchanged and their types are scoped', () => {
-            const html = highlight('Score : int = 0');
-            expect(html).toContain('<span class="hljs-title function_">Score</span>');
-            expect(html).toContain('<span class="hljs-type">int</span>');
+            ['keyword', 'yield continue trait uht_comparable varies converges no_rollback writes native_callable'],
+            ['built_in', 'with until catch of at over while next assert'],
+            ['type', 'ref alias in is'],
+            ['operator', '|'],
+            ['punctuation', '&']
+        ])('%s: %s', (scope, words) => {
+            for (const word of words.split(' ')) expectToken(word, scope, word);
         });
     });
 
     describe('type specifiers', () => {
-        test('class keyword', () => {
-            expectToken('class', 'keyword', 'class');
-        });
-
-        test('struct keyword', () => {
-            expectToken('struct', 'keyword', 'struct');
-        });
-
-        test('interface keyword', () => {
-            expectToken('interface', 'keyword', 'interface');
-        });
-
-        test('effect specifiers', () => {
-            expectToken('suspends', 'keyword', 'suspends');
-            expectToken('transacts', 'keyword', 'transacts');
-            expectToken('decides', 'keyword', 'decides');
-        });
-
-        test('memory effect specifiers (reads/writes/allocates)', () => {
-            expectToken('reads', 'keyword', 'reads');
-            expectToken('writes', 'keyword', 'writes');
-            expectToken('allocates', 'keyword', 'allocates');
-        });
-
-        test('class modifiers (castable/final_super/persistable)', () => {
-            expectToken('castable', 'keyword', 'castable');
-            expectToken('final_super', 'keyword', 'final_super');
-            expectToken('persistable', 'keyword', 'persistable');
-        });
-
-        test('access modifier scoped', () => {
-            expectToken('scoped', 'keyword', 'scoped');
-        });
-
-        test('function attribute localizes', () => {
-            expectToken('localizes', 'keyword', 'localizes');
-        });
-
-        test('native_callable specifier', () => {
-            expectToken('native_callable', 'keyword', 'native_callable');
-        });
-
-        test('final_super does not collide with final', () => {
-            // Regression: longer alternatives must win over shorter prefixes
-            const html = highlight('final_super');
-            expect(html).toContain('<span class="hljs-keyword">final_super</span>');
-            expect(html).not.toContain('<span class="hljs-keyword">final</span>_super');
-        });
-
-        test('native_callable does not collide with native', () => {
-            const html = highlight('native_callable');
-            expect(html).toContain('<span class="hljs-keyword">native_callable</span>');
-            expect(html).not.toContain('<span class="hljs-keyword">native</span>_callable');
-        });
-
-        test('unique class with allocates effect (UEFN 31.00+)', () => {
-            const html = highlight('MyData := class<unique><allocates>:');
-            expect(html).toContain('<span class="hljs-keyword">class</span>');
-            expect(html).toContain('<span class="hljs-keyword">unique</span>');
-            expect(html).toContain('<span class="hljs-keyword">allocates</span>');
-        });
-
-        test.each(['constructor', 'predicts', 'open', 'final_super_base', 'persistent', 'module_scoped_var_weak_map_key', 'uht_comparable'])(
-            'specifier %s shipped in Epic digests',
-            (word) => {
-                expectToken(word, 'keyword', word);
-            }
-        );
-
-        test('final_super_base does not collide with final_super or final', () => {
-            const html = highlight('final_super_base');
-            expect(html).toContain('<span class="hljs-keyword">final_super_base</span>');
-            expect(html).not.toContain('<span class="hljs-keyword">final_super</span>_base');
-            expect(html).not.toContain('<span class="hljs-keyword">final</span>_super_base');
-        });
-
         test('digest class header highlights every specifier', () => {
             const html = highlight('component<native><public> := class<abstract><unique><castable><final_super_base>:');
             for (const word of ['native', 'public', 'class', 'abstract', 'unique', 'castable', 'final_super_base']) {
@@ -437,10 +253,6 @@ describe('highlightjs-verse', () => {
     });
 
     describe('closed', () => {
-        test.each(['direction := enum<closed>:\n    North', 'Twice(X:int)<closed><computes>:int = X * 2'])('is a specifier: %s', (code) => {
-            expectToken(code, 'keyword', 'closed');
-        });
-
         test('is a plain identifier elsewhere', () => {
             expect(highlight('set closed = Door')).toContain('</span> closed <span');
             expectToken('closed:logic = false', 'title function_', 'closed');
@@ -456,22 +268,6 @@ describe('highlightjs-verse', () => {
     });
 
     describe('operators', () => {
-        test('arithmetic operators', () => {
-            const html = highlight('a + b');
-            expect(html).toContain('hljs-operator');
-        });
-
-        test('arrow operator', () => {
-            const html = highlight('a -> b');
-            expect(html).toContain('hljs-operator');
-        });
-
-        test('logical operators', () => {
-            expectToken('a and b', 'operator', 'and');
-            expectToken('a or b', 'operator', 'or');
-            expectToken('not x', 'operator', 'not');
-        });
-
         test.each([
             ['if (not (X = 3)):', 'not'],
             ['if (A? and (B? or C?)):', 'and'],
@@ -493,88 +289,17 @@ describe('highlightjs-verse', () => {
     });
 
     describe('definitions and function calls', () => {
-        test('definition with type annotation', () => {
-            const html = highlight('Score : int = 0');
-            expect(html).toContain('hljs-title function_');
-            expect(html).toContain('Score');
-        });
-
-        test('definition with assignment', () => {
-            const html = highlight('MyDevice := class(creative_device)');
-            expect(html).toContain('hljs-title function_');
-            expect(html).toContain('MyDevice');
-        });
-
         test.each(['\n', '\r\n'])('a macro name with an indented block is plain, as before a brace (%j)', (eol) => {
             const html = highlight(`texture_block:${eol}    Size := 4`);
             expect(html).toMatch(/^texture_block<span class="hljs-punctuation">:/);
             expectToken(`texture_block:${eol}    Size := 4`, 'title function_', 'Size');
             expect(highlight('texture_block{')).toBe('texture_block{');
         });
-
-        test('function call', () => {
-            const html = highlight('Print("hello")');
-            expect(html).toContain('hljs-title function_');
-            expect(html).toContain('Print');
-        });
     });
 
     describe('paths', () => {
-        test('module path', () => {
-            expectToken('/Fortnite.com/Devices', 'link', '/Fortnite.com/Devices');
-        });
-
         test('relative module path in a using statement', () => {
             expectToken('using { Subsystems/WeaponSystem }', 'link', '/WeaponSystem');
-        });
-    });
-
-    describe('punctuation', () => {
-        test('colon', () => {
-            const html = highlight('x : int');
-            expect(html).toContain('hljs-punctuation');
-        });
-
-        test('decorator @', () => {
-            const html = highlight('@editable');
-            expect(html).toContain('hljs-punctuation');
-        });
-
-        test('definition assignment :=', () => {
-            const html = highlight('x := 5');
-            expect(html).toContain('hljs-punctuation');
-        });
-    });
-
-    describe('using statement', () => {
-        test('using keyword', () => {
-            expectToken('using { /Fortnite.com/Devices }', 'keyword', 'using');
-        });
-    });
-
-    describe('full code snippet', () => {
-        test('highlights a realistic Verse class', () => {
-            const code = `MyDevice := class(creative_device):
-    @editable
-    Greeting : string = "Hello, Verse!"
-    Score : int = 0
-
-    OnBegin<override>()<suspends> : void =
-        # Print the greeting
-        Print(Greeting)
-        set Score += 1
-        if (Score > 10):
-            return`;
-
-            const result = hljs.highlight(code, { language: 'verse' });
-            expect(result.language).toBe('verse');
-            expect(result.relevance).toBeGreaterThan(0);
-            expect(result.value).toContain('hljs-keyword');
-            expect(result.value).toContain('hljs-string');
-            expect(result.value).toContain('hljs-comment');
-            expect(result.value).toContain('hljs-number');
-            expect(result.value).toContain('hljs-title');
-            expect(result.value).toContain('hljs-punctuation');
         });
     });
 });

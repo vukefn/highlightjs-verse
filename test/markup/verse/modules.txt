@@ -1,0 +1,74 @@
+using { /Verse.org/Random }
+using { /Fortnite.com/Devices }
+using { /Verse.org/Simulation }
+using { /UnrealEngine.com/Temporary/Diagnostics }
+
+# A valid key type carries <module_scoped_var_weak_map_key>
+badge_key := class<unique><allocates><computes><persistent><module_scoped_var_weak_map_key> {}
+
+# A plain class does not
+plain_class := class<unique><allocates><computes> {}
+
+badges := module:
+    var Badges:weak_map(badge_key, int) = map{}
+
+    # ERROR: var Invalid:weak_map(plain_class, int) = map{}
+
+Vault := module:
+    # A typo: no module has this path, and the compiler does not object
+    ledger<scoped{/Bank.example.com/Auditt}> := class:
+        Total<public>:int = 0
+
+    # Inside Vault the class is usable, as an internal class would be
+    Count<public>():int = ledger{}.Total
+
+Vault.Count() = 0
+
+# In an API package
+@available{MinUploadedAtFNVersion := 4500}
+base<public> := class<epic_internal>:
+    @available{MinUploadedAtFNVersion := 4400}
+    Early<public>():void = external {}
+    Late<public>():void = external {}      # takes the gate of base: 45.00
+
+sub<public> := class<epic_internal>(base) {}
+
+# In a project uploaded at 44.00
+G<public>(S:sub):void = S.Early()    # allowed: sub is ungated, Early is 44.00
+G<public>(S:sub):void = S.Late()     # ERROR: Late is not available until 45.00
+G<public>(B:base):void = B.Early()   # ERROR: base cannot be named until 45.00
+
+# Simple localized message
+WelcomeMessage<localizes> : message = "Welcome to the game!"
+
+# Call Localize to get the string
+ShowWelcome():void =
+    Print(Localize(WelcomeMessage))
+
+# What you write:
+ProcessValue(Input:int, Multiplier:int):int =
+    Input * Multiplier
+
+# How the compiler sees it:
+(/YourPackage:)ProcessValue((local:)Input:(/Verse.org/Verse:)int, (local:)Multiplier:(/Verse.org/Verse:)int):(/Verse.org/Verse:)int =
+    (local:)Input * (local:)Multiplier
+
+# What you write:
+GameSystem := module:
+    BaseValue:int = 42
+
+    Calculator := module:
+        Multiplier:int = 2
+
+        Calculate(Input:int):int =
+            Input * Multiplier + BaseValue
+
+# How the compiler will see it (when implemented):
+(/YourGame:)GameSystem := module:
+    (/YourGame/GameSystem:)BaseValue:(/Verse.org/Verse:)int = 42
+
+    (/YourGame/GameSystem:)Calculator := module:
+        (/YourGame/GameSystem/Calculator:)Multiplier:(/Verse.org/Verse:)int = 2
+
+        (/YourGame/GameSystem/Calculator:)Calculate((local:)Input:(/Verse.org/Verse:)int):(/Verse.org/Verse:)int =
+            (local:)Input * (/YourGame/GameSystem/Calculator:)Multiplier + (/YourGame/GameSystem:)BaseValue

@@ -1,0 +1,74 @@
+<span class="hljs-keyword">using</span> { <span class="hljs-link">/Verse.org/Random</span> }
+<span class="hljs-keyword">using</span> { <span class="hljs-link">/Fortnite.com/Devices</span> }
+<span class="hljs-keyword">using</span> { <span class="hljs-link">/Verse.org/Simulation</span> }
+<span class="hljs-keyword">using</span> { <span class="hljs-link">/UnrealEngine.com/Temporary/Diagnostics</span> }
+
+<span class="hljs-comment"># A valid key type carries &lt;module_scoped_var_weak_map_key&gt;</span>
+<span class="hljs-title function_">badge_key</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">unique</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">allocates</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">computes</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">persistent</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">module_scoped_var_weak_map_key</span><span class="hljs-operator">&gt;</span> {}
+
+<span class="hljs-comment"># A plain class does not</span>
+<span class="hljs-title function_">plain_class</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">unique</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">allocates</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">computes</span><span class="hljs-operator">&gt;</span> {}
+
+<span class="hljs-title function_">badges</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">module</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-type">var</span> <span class="hljs-title function_">Badges</span><span class="hljs-punctuation">:</span><span class="hljs-type">weak_map</span>(badge_key<span class="hljs-punctuation">,</span> <span class="hljs-type">int</span>) <span class="hljs-operator">=</span> <span class="hljs-type">map</span>{}
+
+    <span class="hljs-comment"># ERROR: var Invalid:weak_map(plain_class, int) = map{}</span>
+
+<span class="hljs-title function_">Vault</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">module</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-comment"># A typo: no module has this path, and the compiler does not object</span>
+    <span class="hljs-title function_">ledger</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">scoped</span>{<span class="hljs-link">/Bank.example.com/Auditt</span>}<span class="hljs-operator">&gt;</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-punctuation">:</span>
+        <span class="hljs-title function_">Total</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">public</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">0</span>
+
+    <span class="hljs-comment"># Inside Vault the class is usable, as an internal class would be</span>
+    <span class="hljs-title function_">Count</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">public</span><span class="hljs-operator">&gt;</span>()<span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> ledger{}.Total
+
+Vault.<span class="hljs-title function_">Count</span>() <span class="hljs-operator">=</span> <span class="hljs-number">0</span>
+
+<span class="hljs-comment"># In an API package</span>
+<span class="hljs-punctuation">@</span>available{<span class="hljs-title function_">MinUploadedAtFNVersion</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">4500</span>}
+<span class="hljs-title function_">base</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">public</span><span class="hljs-operator">&gt;</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">epic_internal</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-punctuation">@</span>available{<span class="hljs-title function_">MinUploadedAtFNVersion</span> <span class="hljs-punctuation">:=</span> <span class="hljs-number">4400</span>}
+    <span class="hljs-title function_">Early</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">public</span><span class="hljs-operator">&gt;</span>()<span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span> <span class="hljs-built_in">external</span> {}
+    <span class="hljs-title function_">Late</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">public</span><span class="hljs-operator">&gt;</span>()<span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span> <span class="hljs-built_in">external</span> {}      <span class="hljs-comment"># takes the gate of base: 45.00</span>
+
+<span class="hljs-title function_">sub</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">public</span><span class="hljs-operator">&gt;</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">class</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">epic_internal</span><span class="hljs-operator">&gt;</span>(base) {}
+
+<span class="hljs-comment"># In a project uploaded at 44.00</span>
+<span class="hljs-title function_">G</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">public</span><span class="hljs-operator">&gt;</span>(<span class="hljs-title function_">S</span><span class="hljs-punctuation">:</span>sub)<span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span> S.<span class="hljs-title function_">Early</span>()    <span class="hljs-comment"># allowed: sub is ungated, Early is 44.00</span>
+<span class="hljs-title function_">G</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">public</span><span class="hljs-operator">&gt;</span>(<span class="hljs-title function_">S</span><span class="hljs-punctuation">:</span>sub)<span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span> S.<span class="hljs-title function_">Late</span>()     <span class="hljs-comment"># ERROR: Late is not available until 45.00</span>
+<span class="hljs-title function_">G</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">public</span><span class="hljs-operator">&gt;</span>(<span class="hljs-title function_">B</span><span class="hljs-punctuation">:</span>base)<span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span> B.<span class="hljs-title function_">Early</span>()   <span class="hljs-comment"># ERROR: base cannot be named until 45.00</span>
+
+<span class="hljs-comment"># Simple localized message</span>
+<span class="hljs-title function_">WelcomeMessage</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">localizes</span><span class="hljs-operator">&gt;</span> <span class="hljs-punctuation">:</span> message <span class="hljs-operator">=</span> <span class="hljs-string">&quot;Welcome to the game!&quot;</span>
+
+<span class="hljs-comment"># Call Localize to get the string</span>
+<span class="hljs-title function_">ShowWelcome</span>()<span class="hljs-punctuation">:</span><span class="hljs-type">void</span> <span class="hljs-operator">=</span>
+    <span class="hljs-title function_">Print</span>(<span class="hljs-title function_">Localize</span>(WelcomeMessage))
+
+<span class="hljs-comment"># What you write:</span>
+<span class="hljs-title function_">ProcessValue</span>(<span class="hljs-title function_">Input</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span><span class="hljs-punctuation">,</span> <span class="hljs-title function_">Multiplier</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span>)<span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span>
+    Input <span class="hljs-operator">*</span> Multiplier
+
+<span class="hljs-comment"># How the compiler sees it:</span>
+(<span class="hljs-link">/YourPackage</span><span class="hljs-punctuation">:</span>)<span class="hljs-title function_">ProcessValue</span>((local<span class="hljs-punctuation">:</span>)<span class="hljs-title function_">Input</span><span class="hljs-punctuation">:</span>(<span class="hljs-link">/Verse.org/Verse</span><span class="hljs-punctuation">:</span>)<span class="hljs-type">int</span><span class="hljs-punctuation">,</span> (local<span class="hljs-punctuation">:</span>)<span class="hljs-title function_">Multiplier</span><span class="hljs-punctuation">:</span>(<span class="hljs-link">/Verse.org/Verse</span><span class="hljs-punctuation">:</span>)<span class="hljs-type">int</span>)<span class="hljs-punctuation">:</span>(<span class="hljs-link">/Verse.org/Verse</span><span class="hljs-punctuation">:</span>)<span class="hljs-type">int</span> <span class="hljs-operator">=</span>
+    (local<span class="hljs-punctuation">:</span>)Input <span class="hljs-operator">*</span> (local<span class="hljs-punctuation">:</span>)Multiplier
+
+<span class="hljs-comment"># What you write:</span>
+<span class="hljs-title function_">GameSystem</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">module</span><span class="hljs-punctuation">:</span>
+    <span class="hljs-title function_">BaseValue</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">42</span>
+
+    <span class="hljs-title function_">Calculator</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">module</span><span class="hljs-punctuation">:</span>
+        <span class="hljs-title function_">Multiplier</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">2</span>
+
+        <span class="hljs-title function_">Calculate</span>(<span class="hljs-title function_">Input</span><span class="hljs-punctuation">:</span><span class="hljs-type">int</span>)<span class="hljs-punctuation">:</span><span class="hljs-type">int</span> <span class="hljs-operator">=</span>
+            Input <span class="hljs-operator">*</span> Multiplier <span class="hljs-operator">+</span> BaseValue
+
+<span class="hljs-comment"># How the compiler will see it (when implemented):</span>
+(<span class="hljs-link">/YourGame</span><span class="hljs-punctuation">:</span>)<span class="hljs-title function_">GameSystem</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">module</span><span class="hljs-punctuation">:</span>
+    (<span class="hljs-link">/YourGame/GameSystem</span><span class="hljs-punctuation">:</span>)<span class="hljs-title function_">BaseValue</span><span class="hljs-punctuation">:</span>(<span class="hljs-link">/Verse.org/Verse</span><span class="hljs-punctuation">:</span>)<span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">42</span>
+
+    (<span class="hljs-link">/YourGame/GameSystem</span><span class="hljs-punctuation">:</span>)<span class="hljs-title function_">Calculator</span> <span class="hljs-punctuation">:=</span> <span class="hljs-keyword">module</span><span class="hljs-punctuation">:</span>
+        (<span class="hljs-link">/YourGame/GameSystem/Calculator</span><span class="hljs-punctuation">:</span>)<span class="hljs-title function_">Multiplier</span><span class="hljs-punctuation">:</span>(<span class="hljs-link">/Verse.org/Verse</span><span class="hljs-punctuation">:</span>)<span class="hljs-type">int</span> <span class="hljs-operator">=</span> <span class="hljs-number">2</span>
+
+        (<span class="hljs-link">/YourGame/GameSystem/Calculator</span><span class="hljs-punctuation">:</span>)<span class="hljs-title function_">Calculate</span>((local<span class="hljs-punctuation">:</span>)<span class="hljs-title function_">Input</span><span class="hljs-punctuation">:</span>(<span class="hljs-link">/Verse.org/Verse</span><span class="hljs-punctuation">:</span>)<span class="hljs-type">int</span>)<span class="hljs-punctuation">:</span>(<span class="hljs-link">/Verse.org/Verse</span><span class="hljs-punctuation">:</span>)<span class="hljs-type">int</span> <span class="hljs-operator">=</span>
+            (local<span class="hljs-punctuation">:</span>)Input <span class="hljs-operator">*</span> (<span class="hljs-link">/YourGame/GameSystem/Calculator</span><span class="hljs-punctuation">:</span>)Multiplier <span class="hljs-operator">+</span> (<span class="hljs-link">/YourGame/GameSystem</span><span class="hljs-punctuation">:</span>)BaseValue

@@ -1,0 +1,17 @@
+Result := BaseValue <# original amount #> * Multiplier <# scaling factor #> + Bonus
+
+<# The quadratic damage falloff makes damage decrease smoothly with
+   distance, which rewards players for careful positioning. #>
+CalculateFalloffDamage(Distance:float, MaxDamage:float):float =
+    MaxDamage  # Implementation here
+
+<# Temporarily disabled for testing
+   OriginalFunction()  <# This had a bug #>
+#>
+
+<#>
+    This entire block is a comment because it is indented.
+    It provides a clean way to write longer documentation
+    without cluttering each line with comment markers.
+
+DoSomething()  # Not part of the comment.
