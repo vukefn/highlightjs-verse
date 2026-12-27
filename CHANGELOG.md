@@ -10,6 +10,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 - The `highlight.js` peer dependency range is now `^11.0.0` instead of `>=11.0.0`, so a future major version is not accepted before it is tested. All released highlight.js 11 versions still work. ([#42])
 
+### Fixed
+
+- A character literal with an emoji, such as `'😀'`, is highlighted as a string. ([#41])
+- The name in a declaration with an option type, such as `var Found:?game_item`, is highlighted like the name in any other declaration. ([#41])
+
 ## [1.4.0] - 2026-12-26
 
 ### Added
@@ -98,4 +103,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 [#27]: https://github.com/vukefn/highlightjs-verse/issues/27
 [#28]: https://github.com/vukefn/highlightjs-verse/issues/28
 [#33]: https://github.com/vukefn/highlightjs-verse/issues/33
+[#41]: https://github.com/vukefn/highlightjs-verse/issues/41
 [#42]: https://github.com/vukefn/highlightjs-verse/issues/42

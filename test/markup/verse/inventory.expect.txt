@@ -48,7 +48,7 @@
         AddItem[ShopItem]
 
     <span class="hljs-title function_">RemoveItem</span>(<span class="hljs-title function_">ItemName</span><span class="hljs-punctuation">:</span><span class="hljs-type">string</span>)<span class="hljs-operator">&lt;</span><span class="hljs-keyword">transacts</span><span class="hljs-operator">&gt;</span><span class="hljs-operator">&lt;</span><span class="hljs-keyword">decides</span><span class="hljs-operator">&gt;</span><span class="hljs-punctuation">:</span>game_item <span class="hljs-operator">=</span>
-        <span class="hljs-type">var</span> Found<span class="hljs-punctuation">:</span>?game_item <span class="hljs-operator">=</span> <span class="hljs-literal">false</span>
+        <span class="hljs-type">var</span> <span class="hljs-title function_">Found</span><span class="hljs-punctuation">:</span>?game_item <span class="hljs-operator">=</span> <span class="hljs-literal">false</span>
         <span class="hljs-type">var</span> <span class="hljs-title function_">Rest</span><span class="hljs-punctuation">:</span>[]game_item <span class="hljs-operator">=</span> <span class="hljs-type">array</span>{}
         <span class="hljs-built_in">for</span> (<span class="hljs-title function_">Item</span> <span class="hljs-punctuation">:</span> Items)<span class="hljs-punctuation">:</span>
             <span class="hljs-built_in">if</span> (Item.Name <span class="hljs-operator">=</span> ItemName<span class="hljs-punctuation">,</span> <span class="hljs-operator">not</span> Found?)<span class="hljs-punctuation">:</span>
