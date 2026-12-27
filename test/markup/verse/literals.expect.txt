@@ -17,7 +17,7 @@ WithSign <span class="hljs-operator">=</span> <span class="hljs-number">2500.0</
 <span class="hljs-title function_">Tab</span> <span class="hljs-punctuation">:=</span> <span class="hljs-string">&#x27;\t&#x27;</span>             <span class="hljs-comment"># Escape sequence</span>
 LetterA <span class="hljs-operator">=</span> <span class="hljs-string">0o61</span>          <span class="hljs-comment"># 0oXX is hexadecimal notation (0x61 = 97 = &#x27;a&#x27;)</span>
 
-<span class="hljs-title function_">Emoji</span> <span class="hljs-punctuation">:=</span> &#x27;😀&#x27;           <span class="hljs-comment"># Non-ASCII automatically char32</span>
+<span class="hljs-title function_">Emoji</span> <span class="hljs-punctuation">:=</span> <span class="hljs-string">&#x27;😀&#x27;</span>           <span class="hljs-comment"># Non-ASCII automatically char32</span>
 <span class="hljs-title function_">Accented</span> <span class="hljs-punctuation">:=</span> <span class="hljs-string">&#x27;é&#x27;</span>
 Emoji <span class="hljs-operator">=</span> <span class="hljs-string">0u1f600</span>         <span class="hljs-comment"># 0uXXXXXX is hexadecimal notation</span>
 

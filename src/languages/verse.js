@@ -174,11 +174,13 @@ function hljsDefineVerse(hljs) {
 
     // --- Character literals: 'x', '\n', 0o/0u hex -----------------------
     // Official: CharLit0 ('x'), CharLit1 ('\n'), Char8 (0o_), Char32 (0u_)
+    // A character outside the Basic Multilingual Plane, such as an emoji, is
+    // two UTF-16 units, and the patterns here match units.
     var CHAR_LITERAL = {
         scope: 'string',
         variants: [
             { match: "'\\\\[rnt'\"\\\\{}#<>&~]'" },
-            { match: "'[^'\\\\]'" },
+            { match: "'(?:[^'\\\\]|[\\uD800-\\uDBFF][\\uDC00-\\uDFFF])'" },
             { match: '\\b0[ou][0-9A-Fa-f]+\\b' }
         ],
         relevance: 0
@@ -239,7 +241,7 @@ function hljsDefineVerse(hljs) {
         variants: [
             { match: LINE_START + NOT_KEYWORD + IDENT + '(?=[ \\t]*:[ \\t]*' + TYPE_AND_VALUE + ')', relevance: 1 },
             { match: NOT_KEYWORD + IDENT + '(?=' + TYPE_DEFINITION + ')', relevance: 5 },
-            { match: NOT_KEYWORD + IDENT + '(?=[ \\t]*(?::[ \\t]*[A-Za-z_({/\\[]|:=))', relevance: 0 }
+            { match: NOT_KEYWORD + IDENT + '(?=[ \\t]*(?::[ \\t]*\\?*[A-Za-z_({/\\[]|:=))', relevance: 0 }
         ]
     };
 

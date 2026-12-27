@@ -161,6 +161,16 @@ describe('highlightjs-verse', () => {
         });
     });
 
+    describe('character literals', () => {
+        test.each(["'a'", "'é'", "'\\n'", "'😀'"])('%s', (literal) => {
+            expect(highlight(literal)).toBe(`<span class="hljs-string">${literal.replace(/'/g, '&#x27;')}</span>`);
+        });
+
+        test('two characters in quotes are not a literal', () => {
+            expect(highlight("'😀😀'")).not.toContain('hljs-');
+        });
+    });
+
     // Words the compiler reserves. Epic's grammar scopes none of them; this
     // package does, for readability, the way it already does for specifiers.
     describe('reserved words and built-in types', () => {
@@ -289,6 +299,25 @@ describe('highlightjs-verse', () => {
     });
 
     describe('definitions and function calls', () => {
+        test.each([
+            'if (var Found:game_item = Get[]):',
+            'if (var Found:?game_item = Get[]):',
+            'var Found : ?game_item = false',
+            'Found:?game_item = false',
+            'Found:?[]game_item = false',
+            'Found:??game_item = false',
+            'Found:[]game_item = array{}',
+            'Use(Found:?game_item):void = {}',
+            'Use(Found := Value)'
+        ])('the name is a definition: %s', (code) => {
+            expectToken(code, 'title function_', 'Found');
+        });
+
+        test('an option query is not a definition', () => {
+            expect(highlight('Value?')).toBe('Value?');
+            expect(highlight('if (Value?):')).toBe('<span class="hljs-built_in">if</span> (Value?)<span class="hljs-punctuation">:</span>');
+        });
+
         test.each(['\n', '\r\n'])('a macro name with an indented block is plain, as before a brace (%j)', (eol) => {
             const html = highlight(`texture_block:${eol}    Size := 4`);
             expect(html).toMatch(/^texture_block<span class="hljs-punctuation">:/);
