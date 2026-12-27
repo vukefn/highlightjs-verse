@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Changed
+
+- The `highlight.js` peer dependency range is now `^11.0.0` instead of `>=11.0.0`, so a future major version is not accepted before it is tested. All released highlight.js 11 versions still work. ([#42])
+
 ### Fixed
 
 - A character literal with an emoji, such as `'😀'`, is highlighted as a string. ([#41])
@@ -100,3 +104,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 [#28]: https://github.com/vukefn/highlightjs-verse/issues/28
 [#33]: https://github.com/vukefn/highlightjs-verse/issues/33
 [#41]: https://github.com/vukefn/highlightjs-verse/issues/41
+[#42]: https://github.com/vukefn/highlightjs-verse/issues/42
