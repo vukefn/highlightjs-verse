@@ -138,7 +138,7 @@ The colors are based on `verse-dark.tmTheme.json` from Epic Games' [VS Code Vers
 
 ## Requirements
 
-- highlight.js >= 11.0.0 (peer dependency)
+- highlight.js ^11.0.0 (peer dependency)
 
 ## License
 

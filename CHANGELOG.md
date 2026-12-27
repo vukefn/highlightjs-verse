@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 
 ## [Unreleased]
 
+### Changed
+
+- The `highlight.js` peer dependency range is now `^11.0.0` instead of `>=11.0.0`, so a future major version is not accepted before it is tested. All released highlight.js 11 versions still work. ([#42])
+
 ## [1.4.0] - 2026-12-26
 
 ### Added
@@ -94,3 +98,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/), and this
 [#27]: https://github.com/vukefn/highlightjs-verse/issues/27
 [#28]: https://github.com/vukefn/highlightjs-verse/issues/28
 [#33]: https://github.com/vukefn/highlightjs-verse/issues/33
+[#42]: https://github.com/vukefn/highlightjs-verse/issues/42
